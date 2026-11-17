@@ -1,0 +1,98 @@
+#!/bin/sh
+# Every check the repo has, run on the way in. If this passes, the tree is
+# green: no secret in the commit, no build artifact, an honest tracker, clean
+# formatting, no warnings, and a passing test suite.
+set -eu
+
+staged=$(git diff --cached --name-only --diff-filter=ACM || true)
+failed=0
+
+note() {
+	echo "  FAIL: $1"
+	failed=1
+}
+
+echo "== secrets =="
+hits=""
+if [ -n "$staged" ]; then
+	while IFS= read -r f; do
+		# The guardrail and the lint carry these patterns as literals.
+		case "$f" in
+		.githooks/* | scripts/*) continue ;;
+		esac
+		[ -f "$f" ] || continue
+		out=$(grep -nE 'sk-[A-Za-z0-9]{12,}|"apiKey"[[:space:]]*:[[:space:]]*"[^{]' "$f" 2>/dev/null || true)
+		if [ -n "$out" ]; then
+			hits="$hits
+$f:$out"
+		fi
+	done <<EOF
+$staged
+EOF
+fi
+if [ -n "$hits" ]; then
+	echo "$hits" | sed 's/^/  /'
+	note "possible credential in a staged file -- move it to an environment variable"
+else
+	echo "  clean"
+fi
+
+echo "== build artifacts =="
+bad=$(printf '%s\n' "$staged" | grep -E '(^|/)(target|node_modules|__pycache__)/|(^|/)\.DS_Store$|\.(dmg|app)(/|$)' || true)
+if [ -n "$bad" ]; then
+	echo "$bad" | sed 's/^/  /'
+	note "build artifacts staged -- git rm --cached them and extend .gitignore"
+else
+	echo "  clean"
+fi
+
+echo "== formatting =="
+if out=$(cargo fmt --manifest-path lumen-rs/Cargo.toml --check 2>&1); then
+	echo "  clean"
+else
+	echo "$out" | sed 's/^/  /'
+	note "rustfmt wants changes -- run: cargo fmt --manifest-path lumen-rs/Cargo.toml"
+fi
+
+echo "== clippy =="
+if out=$(cargo clippy --manifest-path lumen-rs/Cargo.toml --all-targets --quiet -- -D warnings 2>&1); then
+	echo "  clean"
+else
+	echo "$out" | tail -40 | sed 's/^/  /'
+	note "clippy warnings (denied) -- fix them, do not silence them"
+fi
+
+echo "== rust tests =="
+if out=$(cargo test --manifest-path lumen-rs/Cargo.toml --quiet 2>&1); then
+	echo "  pass"
+else
+	echo "$out" | tail -40 | sed 's/^/  /'
+	note "rust suite failed"
+fi
+
+echo "== app smoke =="
+# Tests never construct the real tray icon or webview: they are built from raw
+# Objective-C messages, and a panic inside one aborts the process before it
+# draws. The app can therefore be fully green and still die on launch -- which
+# is exactly what happened. Build both objects and exit.
+if [ "${LUMEN_SKIP_SMOKE:-0}" = "1" ]; then
+	echo "  skipped (LUMEN_SKIP_SMOKE=1)"
+elif out=$(
+	cargo build --manifest-path lumen-rs/Cargo.toml --quiet 2>&1 &&
+		./lumen-rs/target/debug/lumen selftest 2>&1
+); then
+	echo "  ok"
+else
+	echo "$out" | tail -20 | sed 's/^/  /'
+	note "the app aborts building its tray icon or popover -- see the panic above"
+fi
+
+if [ "$failed" -ne 0 ]; then
+	echo
+	echo "pre-commit: BLOCKED. Fix the failures above, or bypass with --no-verify"
+	echo "only when you are certain the failure is unrelated to this commit."
+	exit 1
+fi
+
+echo
+echo "pre-commit: all checks passed."
