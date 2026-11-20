@@ -26,7 +26,7 @@ concurrency:
 jobs:
   check:
     name: check.sh (secrets, fmt, clippy, tests, smoke)
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 30
 
     steps:
@@ -54,12 +54,37 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      - name: Resolve the commit range to inspect
+        id: range
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Nothing is staged on a runner, so the hook's secret and artifact
+          # guards need an explicit range or they scan zero files and pass
+          # vacuously. Pick the base commit for this event, falling back to the
+          # parent when `before` is all zeros (new branch) or absent (dispatch).
+          base="$PUSH_BEFORE"
+          if [ "$EVENT" = "pull_request" ]; then
+            base="$PR_BASE"
+          fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="$(git rev-parse "$SHA^" 2>/dev/null || true)"
+          fi
+          if [ -n "$base" ]; then
+            echo "range=$base...$SHA" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run the repo checks
+        env:
+          LUMEN_CHECK_RANGE: ${{ steps.range.outputs.range }}
         run: bash scripts/check.sh
 
   audit:
     name: cargo audit
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 20
 
     steps:

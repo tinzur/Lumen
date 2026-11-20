@@ -1,0 +1,139 @@
+name: release
+
+# Builds Lumen.app + Lumen.dmg on a GitHub-hosted macOS runner and attaches the
+# DMG to a GitHub Release.
+#
+#   push a tag:   git tag v1.0.0 && git push origin v1.0.0
+#   or run it by hand from the Actions tab (workflow_dispatch)
+#
+# The build itself is not re-implemented here: it calls the same `build_dmg.sh`
+# a developer runs locally, so the artifact you download from a Release is
+# produced by the same steps as a local build. Anything the script learns later
+# (a new icon format, a new bundle key) reaches CI for free.
+#
+# Runner choice matters. `macos-26` ships Xcode 26 with Apple's `actool`, which
+# is what compiles the Liquid Glass icon stack (Assets.car) with its separate
+# light and dark appearances. On a runner without it the script would fall back
+# to the clean-room actool build or to the .icns alone, and the shipped app
+# would quietly lose its macOS 26 icon. Pinning macos-26 keeps that guarantee.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (blank = build the current ref, no release)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build DMG
+    runs-on: macos-26
+    timeout-minutes: 45
+    # contents: write is needed only by the release step, but step-level
+    # permissions are not a thing in Actions -- it has to be set on the job.
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            lumen-rs/target
+          key: ${{ runner.os }}-release-cargo-${{ hashFiles('lumen-rs/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-release-cargo-
+
+      - name: Build app and DMG
+        # --no-fetch: the runner has Xcode's actool, so there is nothing to
+        # download. If actool were somehow missing the script degrades to the
+        # .icns icon rather than spending 30s building a replacement.
+        run: ./build_dmg.sh --no-fetch
+
+      - name: Verify the artifacts
+        run: |
+          set -euo pipefail
+          test -d dist/Lumen.app || { echo "FAIL: no app bundle"; exit 1; }
+          test -f dist/Lumen.dmg || { echo "FAIL: no DMG"; exit 1; }
+
+          # The app must carry the microphone key or macOS kills it the first
+          # time the Music tab opens. Check the shipped bundle, not the source.
+          plutil -extract NSMicrophoneUsageDescription raw \
+            dist/Lumen.app/Contents/Info.plist >/dev/null
+
+          # A Liquid Glass icon stack is the whole point of building on
+          # macos-26. If it is missing the icon silently regressed to .icns.
+          test -f dist/Lumen.app/Contents/Resources/Assets.car || {
+            echo "FAIL: Assets.car missing -- Liquid Glass icon did not compile"; exit 1; }
+          test "$(plutil -extract CFBundleIconName raw \
+            dist/Lumen.app/Contents/Info.plist)" = "Lumen" || {
+            echo "FAIL: CFBundleIconName does not match"; exit 1; }
+
+          codesign --verify --strict dist/Lumen.app
+
+          # Mount the image and confirm the app is really inside it, rather
+          # than trusting that hdiutil exited 0.
+          MNT="$(mktemp -d)"
+          hdiutil attach dist/Lumen.dmg -nobrowse -readonly -mountpoint "$MNT" >/dev/null
+          test -d "$MNT/Lumen.app" || { echo "FAIL: DMG has no Lumen.app"; exit 1; }
+          test -L "$MNT/Applications" || { echo "FAIL: DMG has no /Applications link"; exit 1; }
+          hdiutil detach "$MNT" >/dev/null
+          rmdir "$MNT"
+
+          VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' lumen-rs/Cargo.toml | head -1)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Verified Lumen $VERSION"
+
+      - name: Checksum
+        run: |
+          shasum -a 256 dist/Lumen.dmg | tee dist/Lumen.dmg.sha256
+
+      - name: Upload DMG as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumen-${{ env.VERSION }}
+          path: |
+            dist/Lumen.dmg
+            dist/Lumen.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish the GitHub Release
+        # Only on a real tag push. A manual run just leaves the artifact above,
+        # so nobody accidentally publishes a release from a random branch.
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Lumen.dmg
+            dist/Lumen.dmg.sha256
+          generate_release_notes: true
+          body: |
+            Lumen ${{ env.VERSION }} for macOS (Apple silicon).
+
+            **Install:** open the DMG and drag Lumen to Applications.
+            **First launch:** right-click → Open. The app is ad-hoc signed, not
+            notarised, so Gatekeeper needs that one confirmation.
+
+            SHA-256 is attached as `Lumen.dmg.sha256`.

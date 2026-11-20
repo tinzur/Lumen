@@ -284,11 +284,17 @@ Without `peer_closed()` detection this would hit the 1.5 s read timeout.
 ### From Source
 ```bash
 git clone https://github.com/tinzur/Lumen.git
-cd Lumen/lumen-rs
-cargo build --release
-# Binary at lumen-rs/target/release/lumen
-./build_dmg.sh          # Creates lumen-rs/Lumen.app + lumen-rs/Lumen.dmg
+cd Lumen
+./build_dmg.sh              # dist/Lumen.app + dist/Lumen.dmg
 ```
+
+`build_dmg.sh` builds the release binary, generates the app icon, and packages
+the bundle. On macOS 26+ the icon is a Liquid Glass icon stack with separate
+light and dark appearances (`Assets.car`); older systems get the `.icns`
+fallback. The asset catalog is compiled with Apple's `actool` when Xcode is
+installed, otherwise the script builds a clean-room `actool` once into
+`lumen-rs/.build-tools/` (pass `--no-fetch` to skip that and use the `.icns`
+only). Run `./build_dmg.sh --help` for all options.
 
 ---
 

@@ -5,6 +5,15 @@
 set -eu
 
 staged=$(git diff --cached --name-only --diff-filter=ACM || true)
+
+# On CI nothing is ever staged, so `git diff --cached` is empty and the two
+# guards below would report "clean" without having looked at a single file.
+# The workflow sets LUMEN_CHECK_RANGE to the pushed commit range so the same
+# checks inspect the files that are actually landing.
+if [ -n "${LUMEN_CHECK_RANGE:-}" ]; then
+	staged=$(git diff --name-only --diff-filter=ACM "$LUMEN_CHECK_RANGE" || true)
+fi
+
 failed=0
 
 note() {
