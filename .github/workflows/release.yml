@@ -107,8 +107,12 @@ jobs:
           echo "Verified Lumen $VERSION"
 
       - name: Checksum
+        # Record the bare filename, not dist/Lumen.dmg: the file is published
+        # next to its checksum, so `shasum -a 256 -c Lumen.dmg.sha256` has to
+        # work from the directory the user downloaded into.
         run: |
-          shasum -a 256 dist/Lumen.dmg | tee dist/Lumen.dmg.sha256
+          cd dist
+          shasum -a 256 Lumen.dmg | tee Lumen.dmg.sha256
 
       - name: Upload DMG as a workflow artifact
         uses: actions/upload-artifact@v4
