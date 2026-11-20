@@ -32,18 +32,13 @@ snapshot.json
 config.json
 *.corrupt
 
-# Internal notes, tickets and agent working files. Local only.
+# Internal notes and tickets. Local only.
 .scratch/
-.perch/
-docs/agents/
 docs/audit-*.md
 docs/handoff-*.md
-AGENTS.md
 CODING_STANDARDS.md
 NEXT.md
 lumen-ui-polish-brief.md
-skills-lock.json
-opencode.json
 
 # Third-party reference checkouts. Read-only study material; never committed.
 Only For reference dont commit/
