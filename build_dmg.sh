@@ -198,25 +198,43 @@ install_assets_car() {
 }
 
 HAVE_CAR=0
-if ACTOOL_BIN="$(find_actool)"; then
-  if install_assets_car "$ACTOOL_BIN"; then
+
+# Apple's actool is preferred, but Xcode 26.6's build crashes on this .icon
+# ("attempt to insert nil object from objects[0]" while selecting Icon Composer
+# items), so a failure there is not the end of the road: the clean-room actool
+# compiles the same bundle correctly. Try each available compiler in turn and
+# keep the first that produces a usable stack.
+try_actool() {
+  local bin="$1"
+  [[ -x "$bin" ]] || return 1
+  if install_assets_car "$bin"; then
+    echo "   icon stack compiled with $bin"
     HAVE_CAR=1
-  else
-    echo "   using the .icns icon only." >&2
+    return 0
   fi
-elif [[ "$FETCH" -eq 1 ]]; then
-  if ! build_actool; then
-    echo "   could not build actool; falling back to the .icns icon." >&2
+  return 1
+}
+
+if ACTOOL_BIN="$(find_actool)"; then
+  try_actool "$ACTOOL_BIN" || true
+fi
+
+if [[ "$HAVE_CAR" -eq 0 && "$FETCH" -eq 1 ]]; then
+  # Either no compiler was found, or the one that was found failed. Build the
+  # clean-room actool unless it is already cached from an earlier run.
+  if [[ -x "$RS/.build-tools/actool" ]] || build_actool; then
+    try_actool "$RS/.build-tools/actool" || true
   else
-    ACTOOL_BIN="$RS/.build-tools/actool"
-    if install_assets_car "$ACTOOL_BIN"; then
-      HAVE_CAR=1
-    else
-      echo "   using the .icns icon only." >&2
-    fi
+    echo "   could not build actool." >&2
   fi
-else
-  echo "   no actool found and --no-fetch was given; using the .icns icon only."
+fi
+
+if [[ "$HAVE_CAR" -eq 0 ]]; then
+  if [[ "$FETCH" -eq 0 ]]; then
+    echo "   no working actool and --no-fetch was given; using the .icns icon only." >&2
+  else
+    echo "   no working actool; using the .icns icon only." >&2
+  fi
 fi
 
 # ---- Info.plist ------------------------------------------------------------

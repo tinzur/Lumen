@@ -66,10 +66,11 @@ jobs:
             ${{ runner.os }}-release-cargo-
 
       - name: Build app and DMG
-        # --no-fetch: the runner has Xcode's actool, so there is nothing to
-        # download. If actool were somehow missing the script degrades to the
-        # .icns icon rather than spending 30s building a replacement.
-        run: ./build_dmg.sh --no-fetch
+        # No --no-fetch: Xcode 26.6's actool crashes on this .icon bundle, so
+        # the script needs to be free to build the clean-room actool as a
+        # fallback. Without it the app would ship the .icns icon only and lose
+        # the Liquid Glass light/dark stack.
+        run: ./build_dmg.sh
 
       - name: Verify the artifacts
         run: |
