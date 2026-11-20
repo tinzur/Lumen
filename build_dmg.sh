@@ -140,15 +140,19 @@ build_actool() {
 install_assets_car() {
   local actool_bin="$1"
   local res="$APP/Contents/Resources"
-  local out partial
+  local out partial log
   # Compile into a scratch directory. actool also emits its own <name>.icns,
   # which rasterises only the icon layers (a bare bulb with no tile) and would
   # overwrite the hand-built Lumen.icns that older macOS versions use.
   out="$(mktemp -d -t lumen-assets)"
   partial="$(mktemp -t lumen-actool)"
+  log="$(mktemp -t lumen-actool-log)"
   rm -f "$partial"
 
   echo "== Compiling Liquid Glass icon (light + dark) =="
+  # Keep actool's own diagnostics. Discarding them is how a silently failing
+  # Apple actool on CI stayed invisible: the build just fell back to .icns and
+  # said nothing about why.
   if ! "$actool_bin" "$RS/Lumen.icon" \
       --compile "$out" \
       --app-icon "$APP_NAME" \
@@ -159,8 +163,10 @@ install_assets_car() {
       --include-all-app-icons \
       --enable-on-demand-resources NO \
       --output-partial-info-plist "$partial" \
-      --output-format human-readable-text >/dev/null; then
-    rm -rf "$out" "$partial"
+      --output-format human-readable-text >"$log" 2>&1; then
+    echo "   actool failed ($actool_bin):" >&2
+    sed 's/^/     /' "$log" >&2
+    rm -rf "$out" "$partial" "$log"
     return 1
   fi
   rm -f "$partial"
