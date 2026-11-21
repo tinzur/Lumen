@@ -280,7 +280,9 @@ def write_icon_bundle(bundle_dir, glyph_png):
 
     The fill carries the tile colour; the bulb is a separate transparent
     layer, so the two appearances share one glyph and only the background
-    changes. ``actool`` compiles this to Assets.car (macOS 26+).
+    changes. The layer keeps the system Liquid Glass material, with specular
+    highlights, translucency and a neutral shadow enabled. ``actool`` compiles
+    this to Assets.car (macOS 26+).
     """
     assets = os.path.join(bundle_dir, "Assets")
     os.makedirs(assets, exist_ok=True)
@@ -307,12 +309,12 @@ def write_icon_bundle(bundle_dir, glyph_png):
                     {
                         "image-name": "LumenBulb.png",
                         "name": "Bulb",
-                        "glass": False,
+                        "glass": True,
                     }
                 ],
-                "shadow": {"kind": "none", "opacity": 0.5},
-                "specular": False,
-                "translucency": {"enabled": False, "value": 0.5},
+                "shadow": {"kind": "neutral", "opacity": 0.5},
+                "specular": True,
+                "translucency": {"enabled": True, "value": 0.5},
             }
         ],
         "supported-platforms": {"squares": ["macOS"]},
