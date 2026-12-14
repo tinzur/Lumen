@@ -39,6 +39,9 @@ pub struct PairedDeviceInfo {
 #[serde(tag = "type", content = "payload")]
 pub enum Cmd {
     TogglePower,
+    SetPower {
+        on: bool,
+    },
     SetBrightness {
         percent: u8,
     },
@@ -233,6 +236,13 @@ mod tests {
         let json = r#"{"type":"TogglePower"}"#;
         let cmd = Cmd::from_json(json).expect("should parse TogglePower");
         assert_eq!(cmd, Cmd::TogglePower);
+    }
+
+    #[test]
+    fn parse_set_power_cmd() {
+        let json = r#"{"type":"SetPower","payload":{"on":false}}"#;
+        let cmd = Cmd::from_json(json).expect("should parse SetPower");
+        assert_eq!(cmd, Cmd::SetPower { on: false });
     }
 
     #[test]

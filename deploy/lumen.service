@@ -1,0 +1,16 @@
+[Unit]
+Description=Lumen Local Tuya Smart Light Web UI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=shyam
+WorkingDirectory=/home/shyam/Downloads/Lumen-main/lumen-rs
+ExecStart=/home/shyam/Downloads/Lumen-main/lumen-rs/target/release/lumen serve --bind 0.0.0.0 --port 8795
+Restart=always
+RestartSec=3
+Environment=HOME=/home/shyam
+
+[Install]
+WantedBy=multi-user.target

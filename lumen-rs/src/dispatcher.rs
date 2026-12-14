@@ -79,6 +79,15 @@ pub fn dispatch<C: LightController>(
             }
             Ok(Some(next))
         }
+        Cmd::SetPower { on } => {
+            if *on {
+                dev.turn_on()?;
+            } else {
+                dev.turn_off()?;
+            }
+            next.on = *on;
+            Ok(Some(next))
+        }
         Cmd::SetBrightness { percent } => {
             let clamped = (*percent).min(100);
             dev.set_brightness(clamped)?;
@@ -361,5 +370,22 @@ mod tests {
             !mock.apply_scene_called,
             "apply_scene must not be called for unknown scene"
         );
+    }
+
+    #[test]
+    fn dispatch_set_power_sets_explicit_state() {
+        let mut mock = MockLight::new(true);
+        let cached = mock.state.clone();
+        let updated = dispatch(&Cmd::SetPower { on: false }, &mut mock, &cached)
+            .expect("dispatch set_power off ok")
+            .unwrap();
+        assert!(mock.turn_off_called);
+        assert!(!updated.on);
+
+        let updated_on = dispatch(&Cmd::SetPower { on: true }, &mut mock, &updated)
+            .expect("dispatch set_power on ok")
+            .unwrap();
+        assert!(mock.turn_on_called);
+        assert!(updated_on.on);
     }
 }

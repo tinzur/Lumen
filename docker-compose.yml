@@ -1,0 +1,17 @@
+services:
+  lumen:
+    image: tinzurr/lumen:latest
+    build: .
+    container_name: lumen
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      - LUMEN_HOME=/data
+      - LUMEN_BIND=0.0.0.0
+      - LUMEN_PORT=8795
+      - LUMEN_USERNAME=${LUMEN_USERNAME:-admin}
+      - LUMEN_PASSWORD=${LUMEN_PASSWORD:-}
+      - TZ=Asia/Kolkata
+    volumes:
+      - ~/.lumen:/data
+    command: ["serve", "--bind", "0.0.0.0", "--port", "8795"]

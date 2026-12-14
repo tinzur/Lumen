@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <strong>Native macOS menu bar app for local LAN control of Tuya smart lights — no cloud at control time, no accounts needed after initial pairing.</strong>
+  <strong>Native macOS menu bar app &amp; self-hosted Linux/Docker web UI for local LAN control of Tuya smart lights — no cloud at control time, no accounts needed after initial pairing.</strong>
 </p>
 
 <p align="center">
@@ -46,6 +46,7 @@
   - [Timer Tab — Countdown Off-Timer](#timer-tab--countdown-off-timer)
   - [Settings Modal](#settings-modal)
   - [Pairing Screen — Two Safe Paths](#pairing-screen--two-safe-paths)
+  - [Self-Hosted Web UI (Linux / Docker / Tailscale)](#self-hosted-web-ui-linux--docker--tailscale)
 - [Architecture & Performance](#architecture--performance)
 - [Measured Latency](#measured-latency)
 - [Security Safeguards](#security-safeguards)
@@ -135,9 +136,11 @@
 | Night (10%, 2700 K) | **Colourful** 🌈 — 12-hue spectrum drift, 1 s/step, 12 s loop |
 | Read (100%, 4000 K) | **Dazzling** ✨ — saturated RGB jumps, 400 ms/step, 2.4 s loop |
 | Working (100%, 5500 K) | **Gorgeous** 💫 — magenta↔amber breathe, 800 ms/step, 9.6 s loop |
-| Leisure (45%, 3000 K) | |
-| Sunlight (100%, 6500 K) | |
-| Wake (20%, 3000 K) | |
+| Leisure (45%, 3000 K) | **Aurora** 🌌 — emerald→teal→violet drift, 900 ms/step |
+| Sunlight (100%, 6500 K) | **Sunset** 🌅 — golden hour→rose dusk, 1.1 s/step |
+| Wake (20%, 3000 K) | **Ocean** 🌊 — aqua→cobalt sea shimmer, 950 ms/step |
+| | **Candle** 🕯️ — warm ember flicker, 260 ms/step |
+| | **Party** 🎉 — vivid high-energy strobe, 300 ms/step |
 
 - **Saved presets** — capture the light's current state (brightness + colour/temp) as a named chip in the bar (`Preset 1`, `Preset 2`…); max 1 saved preset (configurable `MAX_SAVED_PRESETS`)
 - **Apply preset** → stops any running dynamic mode, writes the look, updates the bulb
@@ -160,7 +163,7 @@ Automatically shifts colour temperature and brightness throughout the day based 
 - **Re-applies on resume** — if another feature took over, Circadian jumps to the current target immediately instead of waiting for the next 60 s tick
 - **No internet required** — uses `NSTimeZone.localTimeZone().secondsFromGMT()` for UTC offset
 
-### Music Tab — Audio-Reactive Sync
+### Music Tab — Audio-Reactive Sync *(macOS only)*
 
 - **Real-time FFT visualizer** — 24 log-spaced bands (40 Hz → 8 kHz), Hann-windowed, dB-compressed (sqrt of magnitude), rendered as bars
 - **Bulb pulses to the beat** — hue rotates +15° per pulse; brightness scales with RMS above a sensitivity gate (20%–100%)
@@ -207,6 +210,34 @@ The pairing screen presents **two separate paths** so a beginner never sees dang
 - **Duplicate key detection** — refuses a key already paired to another device ID; message names the owning device
 - **Key fingerprint** — webview receives SHA-256 truncation (8 bytes) for duplicate check, never the raw key (except active device's key for Settings display)
 - **Scrollable "Where to find the Local Key" help card** — reachable from both the pairing screen and Settings (see screenshot)
+
+### Self-Hosted Web UI (Linux / Docker / Tailscale)
+
+Lumen also runs headless on Linux (or macOS) via `lumen serve`, serving a full-screen single-window dashboard (`src/web.html`) over HTTP + Server-Sent Events on default port **`8795`** (`0.0.0.0:8795`).
+
+#### Mac Menu Bar App vs Self-Hosted Web UI
+
+| Feature | macOS Menu Bar App (`lumen app`) | Self-Hosted Web UI (`lumen serve`) |
+|---------|----------------------------------|------------------------------------|
+| **Layout** | Compact 360×480 tabbed popover (`popover.html`) | Full-screen tabless single-window dashboard (`web.html`), mobile-responsive |
+| **Visuals** | Translucent macOS `NSPanel` | Dark glassmorphism with live ambient glow matching the bulb colour |
+| **Dynamic modes** | 8 modes (Colourful, Dazzling, Gorgeous, Aurora, Sunset, Ocean, Candle, Party) | 8 modes (same shared engine) |
+| **Music Sync (Audio-Reactive)** | ✅ Included (`CoreAudio` / `AVFoundation` mic FFT) | ❌ Removed in web/Linux mode (no macOS CoreAudio on headless servers) |
+| **Menu bar icon & `⌘⇧L` hotkey** | ✅ Included (`tray-icon` + Carbon hotkey) | ❌ Removed (macOS desktop only) |
+| **Circadian Rhythm timezone** | `NSTimeZone` | `date +%z` on Linux (configure `TZ` env var in Docker) |
+| **Login & Sign-In Gate** | Local desktop only | ✅ Optional `LUMEN_USERNAME` + `LUMEN_PASSWORD` (`login.html`) + header `Lock` button |
+| **Default port** | N/A (local `WKWebView`) | **`8795`** (`0.0.0.0:8795`, reachable over LAN & Tailscale) |
+
+#### Environment Variables (`lumen serve` & Docker)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `LUMEN_PORT` | `8795` | TCP port the web server listens on (`--port`) |
+| `LUMEN_BIND` | `0.0.0.0` | Bind address (`--bind`; use a Tailscale `100.x.y.z` IP to restrict to Tailscale only) |
+| `LUMEN_USERNAME` | `admin` | Sign-in username when password login is active (`--username`) |
+| `LUMEN_PASSWORD` | *(unset)* | Enables username/password login when non-empty (`--password`) |
+| `LUMEN_HOME` | `~/.lumen` | Directory storing `config.json` (`/data` inside Docker) |
+| `TZ` | system | Timezone for Circadian Rhythm inside Docker (e.g. `Asia/Kolkata`) |
 
 ---
 
@@ -260,17 +291,21 @@ Without `peer_closed()` detection this would hit the 1.5 s read timeout.
 | **Key echo in terminal** | `lumen pair` disables echo via `stty -echo` while reading the 16-char key (no-op for piped input) |
 | **Raw keys in webview** | Webview receives key fingerprints (SHA-256 truncated to 8 bytes hex) for duplicate checks; only the active device's key crosses for Settings display |
 | **Corrupt config handling** | Unreadable `config.json` is renamed to `config.json.corrupt` (preserved for key recovery) and error surfaced to UI — never silently becomes "no devices" |
+| **Web UI login gate** | Setting `LUMEN_PASSWORD` (with `LUMEN_USERNAME`, default `admin`) blocks `/`, `/api/events`, and `/api/cmd` until signed in; uses constant-time HMAC-SHA256 checks and `HttpOnly; SameSite=Lax` signed session cookies (30-day TTL, compatible with `http://` over LAN/Tailscale) |
+| **Login rate limiting** | Failed sign-ins add a 400 ms delay and lock out for 30 s (`429`) after 8 consecutive wrong attempts |
+| **Secret hygiene** | Credentials stay in `.env` (`chmod 600`, gitignored in `.gitignore`), never baked into the Docker image or `docker-compose.yml` |
+| **Network exposure** | Designed for private home Wi-Fi + Tailscale (WireGuard-encrypted). **Do not** port-forward `8795` on your router or enable Tailscale Funnel |
 | **Dependency audit** | `cargo audit` clean (176 crates, 0 vulnerabilities; 2 Linux-only warnings via `tray-icon` GTK backend, absent on macOS) |
 
 ---
 
 ## Requirements
 
-- **macOS 12+** (Monterey or later)
+- **macOS 12+** (Monterey or later) for the menu bar `.app`/`.dmg` — **or Linux** (`x86_64` / `aarch64`, native Rust or Docker) for the self-hosted web UI
 - **Tuya-compatible light** running firmware **v3.5 or newer** (protocol version shown in scan results)
 - **Local key** (16-character alphanumeric string) from [Tuya IoT Console](https://iot.tuya.com) → Your Project → Devices → Local Key
 - Light must be **on the same LAN** (Wi-Fi or wired); no internet required after pairing
-- **Microphone permission** (optional) for Music tab — prompted on first use
+- **Microphone permission** (optional, macOS only) for Music tab — prompted on first use
 
 ---
 
@@ -295,6 +330,45 @@ fallback. The asset catalog is compiled with Apple's `actool` when Xcode is
 installed, otherwise the script builds a clean-room `actool` once into
 `lumen-rs/.build-tools/` (pass `--no-fetch` to skip that and use the `.icns`
 only). Run `./build_dmg.sh --help` for all options.
+
+### Self-Hosted Web Server (Linux / Docker / Tailscale)
+
+#### Docker Compose (Recommended — auto-starts on boot like Jellyfin)
+`docker-compose.yml` uses `network_mode: host` (so Tuya UDP LAN discovery works), `restart: unless-stopped`, and mounts `~/.lumen:/data`.
+
+```bash
+# 1. Create a local .env file for login credentials (never committed to Git)
+cat <<'EOF' > .env
+LUMEN_USERNAME=shyam
+LUMEN_PASSWORD=your-strong-password
+EOF
+chmod 600 .env
+
+# 2. Build and start in the background on port 8795
+docker compose up -d --build
+docker logs lumen
+```
+
+Open `http://<linux-ip>:8795` on your home Wi-Fi or `http://<tailscale-ip>:8795` remotely over Tailscale.
+
+- **Change or reset forgotten password:** edit `.env` (or `rm -f .env` to disable login) and run `docker compose up -d`.
+- **Optional UFW firewall (Tailscale-only):**
+  ```bash
+  sudo ufw allow in on tailscale0 to any port 8795 proto tcp
+  sudo ufw deny 8795/tcp
+  ```
+
+#### Native Linux binary / `systemd` (without Docker)
+```bash
+cargo build --release --manifest-path lumen-rs/Cargo.toml
+LUMEN_USERNAME=shyam LUMEN_PASSWORD=your-strong-password ./lumen-rs/target/release/lumen serve --port 8795
+```
+A sample `systemd` unit is included in `deploy/lumen.service`:
+```bash
+sudo cp deploy/lumen.service /etc/systemd/system/lumen.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now lumen
+```
 
 ---
 
@@ -353,7 +427,8 @@ Config lives at `~/.lumen/config.json` (chmod 600). You rarely need to edit it m
 
 | Command | Description |
 |---------|-------------|
-| `lumen app` | Run menu bar app (default) |
+| `lumen app` | Run menu bar app on macOS, or web server on Linux (default) |
+| `lumen serve [--port 8795] [--bind 0.0.0.0] [--username U] [--password P]` | Run self-hosted web UI |
 | `lumen pair` | Interactive pairing (scan → key entry → verify → save) |
 | `lumen scan` | List Tuya devices on LAN (8 s) |
 | `lumen status` | Print current state as JSON |
@@ -411,23 +486,30 @@ cd lumen-rs
 │   ├── src/
 │   │   ├── main.rs              # Entry point, CLI, run loop, single-instance
 │   │   ├── ui.rs                # Tray icon, context menu, device worker, coalescing, poll thread
-│   │   ├── popover.rs           # NSPanel + WKWebView, JS bridge, navigation/UI delegates
-│   │   ├── popover.html         # All UI: tabs, controls, themes, pairing, settings (embedded)
+│   │   ├── popover.rs           # NSPanel + WKWebView, JS bridge, navigation/UI delegates (macOS)
+│   │   ├── popover.html         # Menu bar popover UI (embedded, macOS)
+│   │   ├── web.rs               # Self-hosted HTTP + SSE server & optional auth
+│   │   ├── web.html             # Full-screen web dashboard UI (embedded)
+│   │   ├── login.html           # Web sign-in screen (embedded)
 │   │   ├── device.rs            # Tuya TCP client, session mgmt, DP encoding, rediscovery
 │   │   ├── protocol.rs          # v3.5 frame pack/unpack, AES-GCM, HMAC-SHA256, CRC32
 │   │   ├── config.rs            # ~/.lumen/config.json (atomic, 0600, sanitized)
 │   │   ├── schedule.rs          # Circadian curve, countdown, timezone math
-│   │   ├── effects.rs           # 3 built-in dynamic modes (Colourful, Dazzling, Gorgeous)
-│   │   ├── audio.rs             # CoreAudio capture, FFT, 24-band spectrum, pulse controller
+│   │   ├── effects.rs           # 8 built-in dynamic modes
+│   │   ├── audio.rs             # CoreAudio capture (macOS), FFT, 24-band spectrum
 │   │   ├── discovery.rs         # UDP broadcast scan for Tuya devices (6666/6667/7000)
 │   │   ├── dispatcher.rs        # Command → DP translation, scaling, optimistic state
 │   │   ├── single_instance.rs   # Unix socket guard (~/.lumen/app.sock)
-│   │   ├── hotkey.rs            # Global ⌘⇧L via Carbon hotkey API
-│   │   ├── icon.rs              # Template menu bar icon generation
+│   │   ├── hotkey.rs            # Global ⌘⇧L via Carbon hotkey API (macOS)
+│   │   ├── icon.rs              # Template menu bar icon generation (macOS)
 │   │   └── trace.rs             # Latency instrumentation (LUMEN_TRACE)
 │   ├── Cargo.toml
 │   ├── build_dmg.sh
 │   └── make_icon.py
+├── deploy/
+│   └── lumen.service            # systemd unit for Linux servers
+├── Dockerfile                   # Multi-stage Linux container build
+├── docker-compose.yml           # Host-network Jellyfin-style compose setup
 ├── docs/
 │   ├── pairing.md               # First-run pairing walkthrough
 │   └── screenshots/             # README screenshots

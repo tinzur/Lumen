@@ -73,7 +73,69 @@ const GORGEOUS: &[Step] = &[
     s(310, 85, 88),
 ];
 
-pub const EFFECTS: [Effect; 3] = [
+/// Northern lights drift: emerald, teal, cobalt, violet and back.
+const AURORA: &[Step] = &[
+    s(150, 88, 75),
+    s(168, 90, 85),
+    s(186, 92, 90),
+    s(210, 90, 85),
+    s(245, 88, 78),
+    s(272, 85, 72),
+    s(245, 88, 78),
+    s(210, 90, 85),
+    s(186, 92, 90),
+    s(168, 90, 85),
+];
+
+/// Warm golden-hour sunset to twilight rose and back.
+const SUNSET: &[Step] = &[
+    s(36, 92, 95),
+    s(26, 95, 90),
+    s(14, 95, 85),
+    s(2, 90, 78),
+    s(344, 85, 70),
+    s(328, 82, 62),
+    s(344, 85, 70),
+    s(2, 90, 78),
+    s(14, 95, 85),
+    s(26, 95, 90),
+];
+
+/// Deep sea shimmer: aqua, sky, ocean blue, and back.
+const OCEAN: &[Step] = &[
+    s(182, 85, 75),
+    s(194, 90, 82),
+    s(208, 95, 88),
+    s(222, 95, 82),
+    s(235, 92, 70),
+    s(222, 95, 78),
+    s(208, 95, 88),
+    s(194, 90, 82),
+];
+
+/// Cozy candle ember flicker: warm orange hues with organic brightness dips.
+const CANDLE: &[Step] = &[
+    s(28, 92, 72),
+    s(24, 95, 52),
+    s(32, 90, 80),
+    s(26, 94, 60),
+    s(34, 88, 76),
+    s(22, 96, 44),
+    s(30, 92, 68),
+    s(27, 94, 58),
+];
+
+/// High-energy vivid party shifts across contrasting hues.
+const PARTY: &[Step] = &[
+    s(330, 100, 100),
+    s(195, 100, 100),
+    s(45, 100, 100),
+    s(275, 100, 100),
+    s(135, 100, 100),
+    s(10, 100, 100),
+];
+
+pub const EFFECTS: [Effect; 8] = [
     Effect {
         name: "Colourful",
         icon: "🌈",
@@ -91,6 +153,36 @@ pub const EFFECTS: [Effect; 3] = [
         icon: "💫",
         step_ms: 800,
         steps: GORGEOUS,
+    },
+    Effect {
+        name: "Aurora",
+        icon: "🌌",
+        step_ms: 900,
+        steps: AURORA,
+    },
+    Effect {
+        name: "Sunset",
+        icon: "🌅",
+        step_ms: 1100,
+        steps: SUNSET,
+    },
+    Effect {
+        name: "Ocean",
+        icon: "🌊",
+        step_ms: 950,
+        steps: OCEAN,
+    },
+    Effect {
+        name: "Candle",
+        icon: "🕯️",
+        step_ms: 260,
+        steps: CANDLE,
+    },
+    Effect {
+        name: "Party",
+        icon: "🎉",
+        step_ms: 300,
+        steps: PARTY,
     },
 ];
 

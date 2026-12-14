@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumen — Smart Light Studio</title>
+<style>
+  :root,
+  html[data-theme="midnight"] {
+    --ink-rgb: 255, 255, 255;
+    --bg-base: #090b10;
+    --card-bg: rgba(19, 22, 30, 0.72);
+    --card-bg-elevated: rgba(28, 32, 44, 0.88);
+    --card-border: rgba(255, 255, 255, 0.09);
+    --card-border-strong: rgba(255, 255, 255, 0.16);
+    --surface-sub: rgba(255, 255, 255, 0.04);
+    --surface-hover: rgba(255, 255, 255, 0.08);
+    --text-primary: #f8fafc;
+    --text-secondary: rgba(248, 250, 252, 0.68);
+    --text-tertiary: rgba(248, 250, 252, 0.44);
+    --accent: #e9a23b;
+    --accent-tint: rgba(233, 162, 59, 0.16);
+    --accent-ring: rgba(233, 162, 59, 0.55);
+    --accent-text: #140d03;
+    --status-online: #22c55e;
+    --status-connecting: #eab308;
+    --status-offline: #ef4444;
+    --ambient-color: 233, 162, 59;
+    --ambient-opacity: 0.16;
+  }
+
+  html[data-theme="graphite"] {
+    --ink-rgb: 255, 255, 255;
+    --bg-base: #13151a;
+    --card-bg: rgba(31, 34, 42, 0.78);
+    --card-bg-elevated: rgba(42, 46, 56, 0.92);
+    --card-border: rgba(255, 255, 255, 0.1);
+    --card-border-strong: rgba(255, 255, 255, 0.18);
+    --surface-sub: rgba(255, 255, 255, 0.045);
+    --surface-hover: rgba(255, 255, 255, 0.09);
+    --text-primary: #f4f5f7;
+    --text-secondary: rgba(244, 245, 247, 0.68);
+    --text-tertiary: rgba(244, 245, 247, 0.45);
+    --accent: #f0a83c;
+    --accent-tint: rgba(240, 168, 60, 0.16);
+    --accent-ring: rgba(240, 168, 60, 0.55);
+    --accent-text: #1a1206;
+    --status-online: #34d399;
+    --status-connecting: #fbbf24;
+    --status-offline: #f87171;
+  }
+
+  html[data-theme="nordic"] {
+    --ink-rgb: 236, 239, 244;
+    --bg-base: #1b2029;
+    --card-bg: rgba(40, 46, 58, 0.78);
+    --card-bg-elevated: rgba(52, 60, 75, 0.94);
+    --card-border: rgba(236, 239, 244, 0.11);
+    --card-border-strong: rgba(236, 239, 244, 0.2);
+    --surface-sub: rgba(236, 239, 244, 0.05);
+    --surface-hover: rgba(236, 239, 244, 0.09);
+    --text-primary: #eceff4;
+    --text-secondary: rgba(236, 239, 244, 0.72);
+    --text-tertiary: rgba(236, 239, 244, 0.48);
+    --accent: #88c0d0;
+    --accent-tint: rgba(136, 192, 208, 0.18);
+    --accent-ring: rgba(136, 192, 208, 0.55);
+    --accent-text: #0d1c24;
+    --status-online: #a3be8c;
+    --status-connecting: #ebcb8b;
+    --status-offline: #bf616a;
+  }
+
+  html[data-theme="dracula"] {
+    --ink-rgb: 248, 248, 242;
+    --bg-base: #151621;
+    --card-bg: rgba(34, 36, 48, 0.8);
+    --card-bg-elevated: rgba(46, 49, 64, 0.94);
+    --card-border: rgba(248, 248, 242, 0.1);
+    --card-border-strong: rgba(248, 248, 242, 0.18);
+    --surface-sub: rgba(248, 248, 242, 0.05);
+    --surface-hover: rgba(248, 248, 242, 0.09);
+    --text-primary: #f8f8f2;
+    --text-secondary: rgba(248, 248, 242, 0.7);
+    --text-tertiary: rgba(248, 248, 242, 0.46);
+    --accent: #ff79c6;
+    --accent-tint: rgba(255, 121, 198, 0.18);
+    --accent-ring: rgba(255, 121, 198, 0.55);
+    --accent-text: #220919;
+    --status-online: #50fa7b;
+    --status-connecting: #f1fa8c;
+    --status-offline: #ff5555;
+  }
+
+  html[data-theme="daylight"] {
+    --ink-rgb: 15, 23, 42;
+    --bg-base: #eef1f6;
+    --card-bg: rgba(255, 255, 255, 0.84);
+    --card-bg-elevated: rgba(255, 255, 255, 0.96);
+    --card-border: rgba(15, 23, 42, 0.09);
+    --card-border-strong: rgba(15, 23, 42, 0.18);
+    --surface-sub: rgba(15, 23, 42, 0.04);
+    --surface-hover: rgba(15, 23, 42, 0.08);
+    --text-primary: #0f172a;
+    --text-secondary: rgba(15, 23, 42, 0.68);
+    --text-tertiary: rgba(15, 23, 42, 0.48);
+    --accent: #b8720c;
+    --accent-tint: rgba(184, 114, 12, 0.14);
+    --accent-ring: rgba(184, 114, 12, 0.5);
+    --accent-text: #ffffff;
+    --status-online: #16a34a;
+    --status-connecting: #ca8a04;
+    --status-offline: #dc2626;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Ambient radial glow reacting to the live bulb color */
+  .ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(62% 58% at 22% 28%, rgba(var(--ambient-color), var(--ambient-opacity)) 0%, transparent 72%),
+      radial-gradient(48% 50% at 82% 76%, rgba(var(--ambient-color), calc(var(--ambient-opacity) * 0.55)) 0%, transparent 72%);
+    transition: background 0.45s ease;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 1560px;
+    margin: 0 auto;
+    padding: 14px 18px;
+    gap: 12px;
+  }
+
+  /* ---- Header ---- */
+  .topbar {
+    position: relative;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+
+  .brand-orb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgb(var(--ambient-color));
+    box-shadow: 0 0 14px rgba(var(--ambient-color), 0.75);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 20px;
+    background: var(--card-border-strong);
+    flex-shrink: 0;
+  }
+
+  .device-switcher-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  .device-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 300px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .device-pill:hover {
+    background: var(--surface-hover);
+    border-color: var(--card-border-strong);
+  }
+
+  .device-pill-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--status-connecting);
+    box-shadow: 0 0 8px currentColor;
+    flex-shrink: 0;
+  }
+  .status-dot.online { background: var(--status-online); color: var(--status-online); }
+  .status-dot.connecting { background: var(--status-connecting); color: var(--status-connecting); }
+  .status-dot.offline { background: var(--status-offline); color: var(--status-offline); }
+
+  .conn-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .conn-badge.offline {
+    color: var(--status-offline);
+    border-color: rgba(239, 68, 68, 0.35);
+    background: rgba(239, 68, 68, 0.1);
+  }
+  .conn-badge.online {
+    color: var(--status-online);
+    border-color: rgba(34, 197, 94, 0.28);
+  }
+
+  .driver-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+    color: var(--accent);
+    border: 1px solid var(--accent-ring);
+    white-space: nowrap;
+  }
+  .driver-pill.hidden { display: none; }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 240px;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--card-bg-elevated);
+    backdrop-filter: blur(22px);
+    border: 1px solid var(--card-border-strong);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    z-index: 100;
+  }
+  .dropdown-menu.right { left: auto; right: 0; min-width: 170px; }
+  .dropdown-menu.hidden { display: none; }
+
+  .menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .menu-item:hover { background: var(--surface-hover); }
+  .menu-item.active { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+
+  .theme-wrap { position: relative; }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .theme-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+  .theme-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+
+  .power-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border-strong);
+    background: var(--surface-sub);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .power-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; }
+  .power-btn.on {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: transparent;
+    box-shadow: 0 0 22px rgba(var(--ambient-color), 0.35);
+  }
+  .power-btn:hover { transform: translateY(-1px); }
+
+  /* ---- Main 3-Column Bento Grid ---- */
+  .dashboard-grid {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr 1fr;
+    gap: 12px;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--card-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+  }
+
+  .card.grow { flex: 1 1 auto; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .controls-locked {
+    transition: opacity 0.2s ease;
+  }
+  .controls-locked.offline-locked {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* ---- Column 1: Colour & Tunable White ---- */
+  .readout-strip {
+    display: grid;
+    grid-template-columns: auto 1fr repeat(3, auto);
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-sub);
+    border: 1px solid var(--card-border);
+  }
+
+  .preview-orb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    background: rgb(var(--ambient-color));
+    box-shadow: 0 0 18px rgba(var(--ambient-color), 0.65);
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+
+  .hex-input {
+    width: 96px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    outline: none;
+  }
+  .hex-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
+  .hex-input.invalid { border-color: var(--status-offline); }
+
+  .stat-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.15;
+  }
+  .stat-chip span:first-child {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+  .stat-chip strong {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wheel-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .wheel-box {
+    position: relative;
+    width: min(192px, 24vh);
+    height: min(192px, 24vh);
+    flex-shrink: 0;
+  }
+
+  #hueWheelCanvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  .wheel-thumb {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    left: 50%;
+    top: 50%;
+  }
+
+  .swatches-col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .swatch-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .swatch-btn:hover { transform: scale(1.08); }
+  .swatch-btn.active { border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent-ring); }
+
+  .slider-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .slider-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  input[type="range"].range-track {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    background: var(--surface-hover);
+  }
+
+  input[type="range"].range-track::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+  input[type="range"].range-track::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--accent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+  }
+
+  #tempSlider {
+    background: linear-gradient(90deg, #ffb14a 0%, #fff2d6 50%, #cfe6ff 100%);
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    flex: 1 1 auto;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .chip-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+  .chip-btn.active {
+    background: var(--accent-tint);
+    border-color: var(--accent-ring);
+    color: var(--accent);
+  }
+
+  /* ---- Column 2: Scenes, Dynamic Modes, Presets, Rhythm & Timer ---- */
+  .scene-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .scene-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+    text-align: left;
+  }
+  .scene-tile:hover { background: var(--surface-hover); border-color: var(--card-border-strong); }
+  .scene-tile.active { background: var(--accent-tint); border-color: var(--accent-ring); color: var(--accent); }
+  .scene-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .mode-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .mode-tile:hover { background: var(--surface-hover); border-color: var(--card-border-strong); transform: translateY(-1px); }
+  .mode-tile.active {
+    background: var(--accent-tint);
+    border-color: var(--accent-ring);
+    box-shadow: 0 0 16px rgba(var(--ambient-color), 0.18);
+  }
+  .mode-tile-icon { font-size: 15px; line-height: 1; }
+  .mode-tile-name { font-size: 12px; font-weight: 600; }
+
+  .preset-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .preset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .preset-chip.active { background: var(--accent-tint); border-color: var(--accent-ring); color: var(--accent); }
+  .preset-del {
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .preset-del:hover { color: var(--status-offline); }
+
+  .split-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Switch toggle */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--surface-hover);
+    border: 1px solid var(--card-border-strong);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .switch-track::before {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: #ffffff;
+    transition: transform 0.2s;
+  }
+  .switch input:checked + .switch-track {
+    background: var(--accent);
+    border-color: transparent;
+  }
+  .switch input:checked + .switch-track::before {
+    transform: translateX(18px);
+  }
+
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .phase-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .phase-pill.active {
+    background: var(--accent-tint);
+    border-color: var(--accent-ring);
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .timer-readout {
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .timer-custom-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .num-input {
+    width: 56px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    text-align: center;
+    outline: none;
+  }
+  .num-input:focus { border-color: var(--accent); }
+
+  /* ---- Column 3: Devices, Pairing & Settings ---- */
+  .btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--card-border-strong); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn.danger { color: var(--status-offline); border-color: rgba(239, 68, 68, 0.3); }
+  .btn.sm { height: 26px; padding: 0 9px; font-size: 11px; }
+
+  .list-scroll {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding-right: 2px;
+  }
+
+  .device-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+  }
+  .device-row.active {
+    background: var(--accent-tint);
+    border-color: var(--accent-ring);
+  }
+  .device-row-main {
+    min-width: 0;
+    flex: 1 1 auto;
+    cursor: pointer;
+  }
+  .device-row-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .device-row-meta {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .device-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .text-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--surface-sub);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-tint); }
+  .text-input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .link-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .status-line {
+    font-size: 11.5px;
+    min-height: 16px;
+    color: var(--text-secondary);
+  }
+  .status-line.ok { color: var(--status-online); }
+  .status-line.err { color: var(--status-offline); }
+
+  .empty-hint {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    padding: 8px 4px;
+  }
+
+  /* ---- Info Modal (Local Key / Provisioning Help) ---- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 16px;
+    background: var(--card-bg-elevated);
+    border: 1px solid var(--card-border-strong);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+  .modal-body h3 { color: var(--text-primary); font-size: 13.5px; margin-top: 4px; }
+  .modal-body code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--surface-hover);
+    color: var(--text-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+  }
+  .modal-body a { color: var(--accent); }
+  .warn-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.32);
+    color: var(--text-primary);
+    font-size: 12.5px;
+  }
+
+  /* ---- Responsive Breakpoints ---- */
+  @media (min-width: 1121px) {
+    body { overflow: hidden; }
+    .app-shell { overflow: hidden; }
+    .card { overflow: hidden; }
+  }
+
+  @media (max-width: 1120px) {
+    .app-shell { height: auto; min-height: 100vh; }
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .col-settings { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 720px) {
+    .app-shell { padding: 10px; gap: 10px; }
+    .topbar { flex-wrap: wrap; padding: 10px 12px; }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .split-bottom { grid-template-columns: 1fr; }
+    .scene-grid { grid-template-columns: repeat(2, 1fr); }
+    .mode-grid { grid-template-columns: repeat(2, 1fr); }
+    .wheel-stage { flex-direction: column; }
+    .swatches-col { grid-template-columns: repeat(4, 1fr); }
+    .readout-strip { grid-template-columns: auto 1fr; }
+    .btn, .chip-btn, .power-btn, .device-pill { min-height: 38px; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-backdrop"></div>
+
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-orb"></span>
+        <span>Lumen</span>
+      </div>
+      <div class="divider-v"></div>
+
+      <div class="device-switcher-wrap">
+        <button id="deviceSwitcher" class="device-pill" type="button" aria-expanded="false">
+          <span id="statusDot" class="status-dot connecting"></span>
+          <span id="deviceTitle" class="device-pill-name">Connecting…</span>
+          <span id="deviceChevron" style="font-size:10px;opacity:0.6;">▾</span>
+        </button>
+        <div id="deviceMenu" class="dropdown-menu hidden" role="listbox"></div>
+      </div>
+
+      <span id="connBadge" class="conn-badge">Connecting</span>
+      <span id="driverBadge" class="driver-pill hidden"></span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="theme-wrap">
+        <button id="themeBtn" class="theme-btn" type="button" aria-expanded="false">
+          <span class="theme-dot"></span>
+          <span id="themeLabel">Midnight</span>
+        </button>
+        <div id="themeMenu" class="dropdown-menu right hidden" role="listbox"></div>
+      </div>
+
+      <button id="lockBtn" class="theme-btn" type="button" style="display:none;" title="Lock web UI">Lock</button>
+
+      <button id="powerPill" class="power-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v9"></path>
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+        </svg>
+        <span id="powerText">OFF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Single-Window Bento Dashboard -->
+  <main class="dashboard-grid">
+    <!-- Column 1: Colour & Tunable White -->
+    <section class="col">
+      <div id="lightStudioCard" class="card grow controls-locked">
+        <div class="card-head">
+          <span class="card-title">Light Studio</span>
+          <span id="modeBadge" class="card-sub">Colour Mode</span>
+        </div>
+
+        <div class="readout-strip">
+          <div id="previewOrb" class="preview-orb"></div>
+          <input id="hexReadout" class="hex-input" type="text" maxlength="7" value="#000F2E" spellcheck="false" aria-label="Hex colour" />
+          <div class="stat-chip"><span>Bri</span><strong id="statBri">18%</strong></div>
+          <div class="stat-chip"><span>Sat</span><strong id="statSat">100%</strong></div>
+          <div class="stat-chip"><span>CCT</span><strong id="statCct">4600K</strong></div>
+        </div>
+
+        <div class="wheel-stage">
+          <div class="wheel-box" id="wheelBox">
+            <canvas id="hueWheelCanvas" width="240" height="240"></canvas>
+            <div id="wheelThumb" class="wheel-thumb"></div>
+          </div>
+          <div class="swatches-col" id="swatchesGrid"></div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-row">
+            <span>Brightness</span>
+            <span id="brightValue" class="slider-val">18%</span>
+          </div>
+          <input id="brightSlider" class="range-track" type="range" min="1" max="100" value="18" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-row">
+            <span>Tunable White</span>
+            <span class="slider-val"><span id="kelvinValue">4600 K</span> · <span id="tempLabel">Daylight Neutral</span></span>
+          </div>
+          <input id="tempSlider" class="range-track" type="range" min="0" max="100" value="50" />
+          <div class="chip-row" id="tempChips">
+            <button type="button" class="chip-btn" data-temp="0">2700K Warm</button>
+            <button type="button" class="chip-btn" data-temp="34">4000K Neutral</button>
+            <button type="button" class="chip-btn" data-temp="74">5500K Day</button>
+            <button type="button" class="chip-btn" data-temp="100">6500K Cool</button>
+            <button type="button" class="chip-btn" id="whiteModeBtn">Switch White</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 2: Scenes, Dynamic Modes, Presets, Rhythm & Timer -->
+    <section class="col">
+      <div id="scenesCard" class="card grow controls-locked">
+        <div class="card-head">
+          <span class="card-title">Scenes &amp; Dynamic Modes</span>
+          <button id="stopEffectBtn" class="btn sm" type="button" style="display:none;">Stop Mode</button>
+        </div>
+
+        <div class="scene-grid" id="sceneGrid"></div>
+
+        <div class="card-head" style="margin-top:2px;">
+          <span class="card-title">Dynamic Modes</span>
+          <span class="card-sub" id="effectSub">Click to animate</span>
+        </div>
+
+        <div class="mode-grid" id="modeGrid"></div>
+
+        <div class="card-head" style="margin-top:2px;">
+          <span class="card-title">Saved Preset</span>
+          <button id="savePresetBtn" class="btn sm" type="button">+ Save Current Look</button>
+        </div>
+
+        <div id="presetBar" class="preset-bar"></div>
+      </div>
+
+      <div class="split-bottom">
+        <!-- Circadian Rhythm -->
+        <div id="rhythmCard" class="card controls-locked">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Circadian Rhythm</div>
+              <div id="rhythmStatusText" class="card-sub" style="margin-top:2px;">Off</div>
+            </div>
+            <label class="switch" aria-label="Toggle circadian rhythm">
+              <input id="circadianToggle" type="checkbox" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div id="rhythmPhases" class="phase-grid"></div>
+        </div>
+
+        <!-- Off-Timer -->
+        <div id="timerCard" class="card controls-locked">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Off Timer</div>
+              <div id="countdownStatus" class="card-sub" style="margin-top:2px;">No active timer</div>
+            </div>
+            <div id="countdownDisplay" class="timer-readout">--:--</div>
+          </div>
+
+          <div class="chip-row" id="timerPresets">
+            <button type="button" class="chip-btn" data-seconds="900">15m</button>
+            <button type="button" class="chip-btn" data-seconds="3600">1h</button>
+            <button type="button" class="chip-btn" data-seconds="7200">2h</button>
+            <button type="button" class="chip-btn" data-seconds="28800">8h</button>
+          </div>
+
+          <div class="timer-custom-row">
+            <input id="customMinutes" class="num-input" type="number" min="0" max="1440" placeholder="Min" aria-label="Minutes" />
+            <input id="customSeconds" class="num-input" type="number" min="0" max="59" placeholder="Sec" aria-label="Seconds" />
+            <button id="customStartBtn" class="btn sm primary" type="button" style="flex:1;">Start</button>
+            <button id="countdownCancelBtn" class="btn sm" type="button">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 3: Devices, Pairing & Settings (Always Accessible) -->
+    <section class="col col-settings">
+      <div class="card grow">
+        <div class="card-head">
+          <span class="card-title">Devices &amp; Settings</span>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button id="keyHelpBtn" class="link-btn" type="button">Key Help</button>
+            <button id="resetHelpBtn" class="link-btn" type="button">Pairing Mode?</button>
+          </div>
+        </div>
+
+        <!-- Paired devices list -->
+        <div class="card-title" style="font-size:10px;">Paired Lights</div>
+        <div id="pairedList" class="list-scroll" style="max-height:140px;">
+          <div class="empty-hint">No devices paired yet.</div>
+        </div>
+
+        <!-- Rename active device -->
+        <div class="field-row">
+          <input id="renameInput" class="text-input" type="text" maxlength="40" placeholder="Friendly name (e.g. Desk Lamp)" />
+          <button id="renameBtn" class="btn" type="button">Rename</button>
+        </div>
+
+        <!-- Active / selected device key -->
+        <div class="field-row">
+          <input id="keyInput" class="text-input mono" type="password" maxlength="16" placeholder="16-char Tuya Local Key" autocomplete="off" spellcheck="false" />
+          <button id="keyRevealBtn" class="btn" type="button" title="Show/Hide key">Show</button>
+          <button id="saveKeyBtn" class="btn primary" type="button" disabled>Save</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span id="settingsStatus" class="status-line">Ready</span>
+          <button id="clearPairBtn" class="btn sm danger" type="button">Clear All</button>
+        </div>
+
+        <!-- LAN Discovery -->
+        <div class="card-head" style="margin-top:2px;padding-top:8px;border-top:1px solid var(--card-border);">
+          <span class="card-title">LAN Discovery</span>
+          <button id="scanBtn" class="btn sm primary" type="button">Scan Network</button>
+        </div>
+
+        <div id="discoveredList" class="list-scroll" style="flex:1 1 auto;">
+          <div class="empty-hint">Click "Scan Network" to discover Tuya v3.5+ lights on your Wi-Fi.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Local Key Help Modal -->
+<div id="keyHelpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyHelpTitle">
+  <div class="modal-card">
+    <div class="card-head">
+      <h2 id="keyHelpTitle" style="font-size:16px;">Where to find the Tuya Local Key</h2>
+      <button id="keyHelpClose" class="btn sm" type="button">Close</button>
+    </div>
+    <div class="modal-body">
+      <p>The Local Key is a 16-character secret belonging to one bulb. You only fetch it once.</p>
+      <h3>1. Tuya IoT Console</h3>
+      <p>Sign in at <a href="https://iot.tuya.com" target="_blank" rel="noopener">iot.tuya.com</a>, create a free Cloud Project, link your Smart Life / Tuya app under <strong>Devices → Link Tuya App Account</strong>, and read the <code>Local Key</code> from your bulb's detail page.</p>
+      <h3>2. Or run tinytuya wizard</h3>
+      <p>Run <code>python -m tinytuya wizard</code> to print each bulb's <code>id</code>, <code>ip</code>, and <code>key</code>.</p>
+      <div class="warn-box">
+        <strong>Do not power-cycle an already-connected bulb</strong> unless you want to factory-reset it—resetting changes the Local Key.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Path B Pairing Mode Help Modal -->
+<div id="resetHelpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetHelpTitle">
+  <div class="modal-card">
+    <div class="card-head">
+      <h2 id="resetHelpTitle" style="font-size:16px;">Connecting a brand-new Tuya bulb</h2>
+      <button id="resetHelpClose" class="btn sm" type="button">Close</button>
+    </div>
+    <div class="modal-body">
+      <p>Only Tuya-based Wi-Fi lights (protocol <strong>v3.5+</strong>) are supported.</p>
+      <div class="warn-box">
+        <strong>Warning:</strong> Power-cycling an already-paired bulb factory-resets it and invalidates any saved key in Lumen.
+      </div>
+      <h3>Provisioning steps</h3>
+      <p>1. Toggle the wall switch <strong>2 s ON / 2 s OFF</strong> for <strong>3 to 5 cycles</strong> until the bulb starts <strong>fast blinking</strong>.</p>
+      <p>2. Add it to your Wi-Fi using the <strong>Smart Life</strong> or <strong>Tuya Smart</strong> app.</p>
+      <p>3. Come back here, click <strong>Scan Network</strong>, select your bulb, and enter its 16-character Local Key.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_HUE = 220;
+  const DEFAULT_SAT = 100;
+  const DEFAULT_VAL = 18;
+
+  const THEMES = ['midnight', 'graphite', 'nordic', 'dracula', 'daylight'];
+  const THEME_LABELS = {
+    midnight: 'Midnight',
+    graphite: 'Graphite',
+    nordic: 'Nordic',
+    dracula: 'Dracula',
+    daylight: 'Daylight',
+  };
+
+  const SWATCHES = [
+    { name: 'Red', hue: 0, color: '#ef4444' },
+    { name: 'Orange', hue: 30, color: '#f97316' },
+    { name: 'Yellow', hue: 55, color: '#eab308' },
+    { name: 'Green', hue: 120, color: '#22c55e' },
+    { name: 'Cyan', hue: 180, color: '#06b6d4' },
+    { name: 'Blue', hue: 220, color: '#3b82f6' },
+    { name: 'Purple', hue: 280, color: '#a855f7' },
+    { name: 'Pink', hue: 330, color: '#ec4899' },
+  ];
+
+  const SCENES = [
+    { name: 'Night', color: '#f59e0b' },
+    { name: 'Read', color: '#fde68a' },
+    { name: 'Working', color: '#e0f2fe' },
+    { name: 'Leisure', color: '#fed7aa' },
+    { name: 'Sunlight', color: '#f8fafc' },
+    { name: 'Wake', color: '#fbbf24' },
+  ];
+
+  const DYNAMIC_MODES = [
+    { name: 'Colourful', icon: '🌈' },
+    { name: 'Dazzling', icon: '✨' },
+    { name: 'Gorgeous', icon: '💫' },
+    { name: 'Aurora', icon: '🌌' },
+    { name: 'Sunset', icon: '🌅' },
+    { name: 'Ocean', icon: '🌊' },
+    { name: 'Candle', icon: '🕯️' },
+    { name: 'Party', icon: '🎉' },
+  ];
+
+  const RHYTHM_PHASES = [
+    { id: 'sunrise', name: 'Sunrise', icon: '🌅', time: '06–09' },
+    { id: 'day', name: 'Daylight', icon: '☀️', time: '09–17' },
+    { id: 'evening', name: 'Evening', icon: '🌇', time: '17–21' },
+    { id: 'night', name: 'Night', icon: '🌙', time: '21–06' },
+  ];
+
+  let currentState = {
+    on: false,
+    mode: 'colour',
+    brightness: 18,
+    temp: 50,
+    hue: DEFAULT_HUE,
+    sat: DEFAULT_SAT * 10,
+    val: DEFAULT_VAL * 10,
+  };
+
+  let lastConnection = { status: 'Connecting' };
+  let pairedDevices = [];
+  let discoveredDevices = [];
+  let selectedDiscovered = null;
+  let lastSavedKey = null;
+  let activeScene = null;
+  let activeEffect = null;
+  let activePreset = null;
+  let savedPresets = [];
+  let circadianActive = false;
+  let currentTheme = 'midnight';
+  let justCleared = false;
+
+  let colourHue = DEFAULT_HUE;
+  let colourSat = DEFAULT_SAT;
+  let colourVal = DEFAULT_VAL;
+  let isDraggingWheel = false;
+  let wheelSettleUntil = 0;
+  let isDraggingTemp = false;
+  let tempSettleUntil = 0;
+  let isDraggingBright = false;
+  let brightSettleUntil = 0;
+  let powerSettleUntil = 0;
+  let powerTimer = null;
+
+  function uiDev() {
+    try {
+      if (/[?&]dev=1/.test(window.location.search)) return true;
+    } catch (e) {}
+    return !!window.__LUMEN_UI_DEV;
+  }
+
+  function isReachable() {
+    return lastConnection.status === 'Connected';
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sendCmd(cmd) {
+    if (cmd.type !== 'ApplyScene') activeScene = null;
+    if (cmd.type !== 'ApplyPreset' && activePreset) {
+      activePreset = null;
+      renderPresetBar();
+    }
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lumen) {
+      window.webkit.messageHandlers.lumen.postMessage(JSON.stringify(cmd));
+      return;
+    }
+    fetch('/api/cmd', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cmd),
+    }).then(function (res) {
+      if (res.status === 401) window.location.replace('/');
+    }).catch(function (err) {
+      console.error('Failed to send command:', err);
+    });
+  }
+
+  function hsvToRgb(h, s, v) {
+    const sf = s / 100;
+    const vf = v / 100;
+    const c = vf * sf;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = vf - c;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [
+      Math.round((r + m) * 255),
+      Math.round((g + m) * 255),
+      Math.round((b + m) * 255),
+    ];
+  }
+
+  function rgbToHsv(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d > 0) {
+      if (max === r) h = 60 * (((g - b) / d) % 6);
+      else if (max === g) h = 60 * ((b - r) / d + 2);
+      else h = 60 * ((r - g) / d + 4);
+    }
+    if (h < 0) h += 360;
+    const s = max === 0 ? 0 : (d / max) * 100;
+    const v = max * 100;
+    return [Math.round(h) % 360, Math.round(s), Math.round(v)];
+  }
+
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(function (n) {
+      return n.toString(16).padStart(2, '0').toUpperCase();
+    }).join('');
+  }
+
+  function parseHex(str) {
+    const clean = str.trim().replace(/^#/, '');
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16),
+    ];
+  }
+
+  function pctToKelvin(pct) {
+    return Math.round(2700 + (3800 * Math.max(0, Math.min(100, pct))) / 100);
+  }
+
+  function getTempLabel(k) {
+    if (k < 3200) return 'Warm Amber';
+    if (k < 4000) return 'Warm White';
+    if (k < 5000) return 'Daylight Neutral';
+    if (k < 6000) return 'Cool Daylight';
+    return 'Daylight Cool';
+  }
+
+  function tempPctToRgb(pct) {
+    const t = Math.max(0, Math.min(100, pct)) / 100;
+    const r = Math.round(255 - t * 50);
+    const g = Math.round(177 + t * 53);
+    const b = Math.round(74 + t * 181);
+    return [r, g, b];
+  }
+
+  // ---- DOM references ----
+  const powerPill = document.getElementById('powerPill');
+  const powerText = document.getElementById('powerText');
+  const statusDot = document.getElementById('statusDot');
+  const connBadge = document.getElementById('connBadge');
+  const driverBadge = document.getElementById('driverBadge');
+  const deviceTitle = document.getElementById('deviceTitle');
+  const deviceSwitcher = document.getElementById('deviceSwitcher');
+  const deviceChevron = document.getElementById('deviceChevron');
+  const deviceMenu = document.getElementById('deviceMenu');
+  const themeBtn = document.getElementById('themeBtn');
+  const themeLabel = document.getElementById('themeLabel');
+  const themeMenu = document.getElementById('themeMenu');
+  const previewOrb = document.getElementById('previewOrb');
+  const hexReadout = document.getElementById('hexReadout');
+  const modeBadge = document.getElementById('modeBadge');
+  const statBri = document.getElementById('statBri');
+  const statSat = document.getElementById('statSat');
+  const statCct = document.getElementById('statCct');
+  const wheelCanvas = document.getElementById('hueWheelCanvas');
+  const wheelThumb = document.getElementById('wheelThumb');
+  const brightSlider = document.getElementById('brightSlider');
+  const brightValue = document.getElementById('brightValue');
+  const tempSlider = document.getElementById('tempSlider');
+  const kelvinValue = document.getElementById('kelvinValue');
+  const tempLabel = document.getElementById('tempLabel');
+  const swatchesGrid = document.getElementById('swatchesGrid');
+  const sceneGrid = document.getElementById('sceneGrid');
+  const modeGrid = document.getElementById('modeGrid');
+  const stopEffectBtn = document.getElementById('stopEffectBtn');
+  const effectSub = document.getElementById('effectSub');
+  const presetBar = document.getElementById('presetBar');
+  const savePresetBtn = document.getElementById('savePresetBtn');
+  const circadianToggle = document.getElementById('circadianToggle');
+  const rhythmStatusText = document.getElementById('rhythmStatusText');
+  const rhythmPhases = document.getElementById('rhythmPhases');
+  const countdownDisplay = document.getElementById('countdownDisplay');
+  const countdownStatus = document.getElementById('countdownStatus');
+  const pairedList = document.getElementById('pairedList');
+  const renameInput = document.getElementById('renameInput');
+  const renameBtn = document.getElementById('renameBtn');
+  const keyInput = document.getElementById('keyInput');
+  const keyRevealBtn = document.getElementById('keyRevealBtn');
+  const saveKeyBtn = document.getElementById('saveKeyBtn');
+  const clearPairBtn = document.getElementById('clearPairBtn');
+  const scanBtn = document.getElementById('scanBtn');
+  const discoveredList = document.getElementById('discoveredList');
+  const settingsStatus = document.getElementById('settingsStatus');
+
+  function setSettingsStatus(text, kind) {
+    settingsStatus.textContent = text;
+    settingsStatus.className = 'status-line' + (kind ? ' ' + kind : '');
+  }
+
+  // ---- Draw HSV Colour Wheel ----
+  function drawWheel() {
+    const ctx = wheelCanvas.getContext('2d');
+    const size = wheelCanvas.width;
+    const r = size / 2;
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = x - r;
+        const dy = y - r;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist <= r) {
+          let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+          if (angle < 0) angle += 360;
+          const sat = Math.min(100, (dist / r) * 100);
+          const rgb = hsvToRgb(angle, sat, 100);
+          const idx = (y * size + x) * 4;
+          data[idx] = rgb[0];
+          data[idx + 1] = rgb[1];
+          data[idx + 2] = rgb[2];
+          data[idx + 3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  drawWheel();
+
+  function updateWheelThumb(hue, sat) {
+    const rad = (hue * Math.PI) / 180;
+    const frac = Math.max(0, Math.min(100, sat)) / 100;
+    const xPct = 50 + 50 * frac * Math.cos(rad);
+    const yPct = 50 + 50 * frac * Math.sin(rad);
+    wheelThumb.style.left = xPct.toFixed(2) + '%';
+    wheelThumb.style.top = yPct.toFixed(2) + '%';
+    const rgb = hsvToRgb(hue, sat, 100);
+    wheelThumb.style.background = 'rgb(' + rgb.join(',') + ')';
+  }
+
+  function updateAmbientAndReadouts() {
+    const isColour = currentState.mode === 'colour';
+    const k = pctToKelvin(currentState.temp);
+    modeBadge.textContent = isColour ? 'Colour Mode' : 'White Mode';
+    kelvinValue.textContent = k + ' K';
+    tempLabel.textContent = getTempLabel(k);
+    statCct.textContent = k + 'K';
+
+    const bri = isColour ? colourVal : currentState.brightness;
+    statBri.textContent = bri + '%';
+    statSat.textContent = isColour ? colourSat + '%' : '—';
+    brightValue.textContent = bri + '%';
+    if (!isDraggingBright && Date.now() >= brightSettleUntil) {
+      brightSlider.value = Math.max(1, bri);
+    }
+    paintBrightSlider(bri);
+
+    if (!isDraggingTemp && Date.now() >= tempSettleUntil) {
+      tempSlider.value = currentState.temp;
+    }
+
+    const rgb = isColour
+      ? hsvToRgb(colourHue, colourSat, Math.max(25, colourVal))
+      : tempPctToRgb(currentState.temp);
+    const fullRgb = isColour
+      ? hsvToRgb(colourHue, colourSat, colourVal)
+      : tempPctToRgb(currentState.temp);
+
+    if (document.activeElement !== hexReadout) {
+      hexReadout.value = rgbToHex(fullRgb[0], fullRgb[1], fullRgb[2]);
+      hexReadout.classList.remove('invalid');
+    }
+
+    previewOrb.style.background = 'rgb(' + rgb.join(',') + ')';
+    previewOrb.style.boxShadow = currentState.on
+      ? '0 0 22px rgba(' + rgb.join(',') + ', 0.7)'
+      : 'none';
+
+    document.documentElement.style.setProperty('--ambient-color', rgb.join(', '));
+    document.documentElement.style.setProperty('--ambient-opacity', currentState.on ? '0.2' : '0.06');
+
+    document.querySelectorAll('#swatchesGrid .swatch-btn').forEach(function (btn) {
+      const h = Number(btn.dataset.hue);
+      const diff = Math.min(Math.abs(colourHue - h), 360 - Math.abs(colourHue - h));
+      btn.classList.toggle('active', isColour && colourSat >= 65 && diff <= 12);
+    });
+
+    document.querySelectorAll('#tempChips .chip-btn[data-temp]').forEach(function (btn) {
+      const target = Number(btn.dataset.temp);
+      btn.classList.toggle('active', !isColour && Math.abs(currentState.temp - target) <= 3);
+    });
+  }
+
+  function paintBrightSlider(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#e9a23b';
+    brightSlider.style.background =
+      'linear-gradient(to right, ' + accent + ' 0%, ' + accent + ' ' + p + '%, rgba(var(--ink-rgb), 0.14) ' + p + '%, rgba(var(--ink-rgb), 0.14) 100%)';
+  }
+
+  // ---- Wheel interaction ----
+  let wheelTimer = null;
+  let pendingColour = null;
+  function sendColourThrottled(h, s, v, immediate) {
+    pendingColour = { hue: h, sat: s, val: v };
+    if (immediate) {
+      if (wheelTimer) { clearTimeout(wheelTimer); wheelTimer = null; }
+      sendCmd({ type: 'SetColour', payload: pendingColour });
+      pendingColour = null;
+      return;
+    }
+    if (!wheelTimer) {
+      wheelTimer = setTimeout(function () {
+        if (pendingColour) {
+          sendCmd({ type: 'SetColour', payload: pendingColour });
+          pendingColour = null;
+        }
+        wheelTimer = null;
+      }, 45);
+    }
+  }
+
+  function handleWheelPointer(e, immediate) {
+    const rect = wheelCanvas.getBoundingClientRect();
+    const r = rect.width / 2;
+    const dx = e.clientX - rect.left - r;
+    const dy = e.clientY - rect.top - r;
+    let angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    if (angle < 0) angle += 360;
+    const sat = Math.min(100, Math.round((Math.sqrt(dx * dx + dy * dy) / r) * 100));
+    colourHue = Math.round(angle) % 360;
+    colourSat = sat;
+    if (colourVal < 5) colourVal = 80;
+    currentState.mode = 'colour';
+    currentState.on = true;
+    currentState.hue = colourHue;
+    currentState.sat = colourSat * 10;
+    currentState.val = colourVal * 10;
+    updateWheelThumb(colourHue, colourSat);
+    renderState(currentState);
+    sendColourThrottled(colourHue, colourSat, colourVal, immediate);
+  }
+
+  wheelCanvas.addEventListener('pointerdown', function (e) {
+    isDraggingWheel = true;
+    wheelCanvas.setPointerCapture(e.pointerId);
+    handleWheelPointer(e, false);
+  });
+  wheelCanvas.addEventListener('pointermove', function (e) {
+    if (isDraggingWheel) handleWheelPointer(e, false);
+  });
+  function stopWheelDrag(e) {
+    if (!isDraggingWheel) return;
+    isDraggingWheel = false;
+    wheelSettleUntil = Date.now() + 1200;
+    try { wheelCanvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    handleWheelPointer(e, true);
+  }
+  wheelCanvas.addEventListener('pointerup', stopWheelDrag);
+  wheelCanvas.addEventListener('pointercancel', stopWheelDrag);
+
+  // ---- Hex Input ----
+  function applyHexInput() {
+    const rgb = parseHex(hexReadout.value);
+    if (!rgb) {
+      hexReadout.classList.add('invalid');
+      return;
+    }
+    hexReadout.classList.remove('invalid');
+    const hsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+    colourHue = hsv[0];
+    colourSat = hsv[1];
+    colourVal = Math.max(5, hsv[2]);
+    currentState.mode = 'colour';
+    currentState.on = true;
+    currentState.hue = colourHue;
+    currentState.sat = colourSat * 10;
+    currentState.val = colourVal * 10;
+    updateWheelThumb(colourHue, colourSat);
+    renderState(currentState);
+    sendCmd({ type: 'SetColour', payload: { hue: colourHue, sat: colourSat, val: colourVal } });
+  }
+  hexReadout.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { applyHexInput(); hexReadout.blur(); }
+  });
+  hexReadout.addEventListener('blur', applyHexInput);
+
+  // ---- Swatches ----
+  SWATCHES.forEach(function (sw) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'swatch-btn';
+    btn.title = sw.name;
+    btn.dataset.hue = String(sw.hue);
+    btn.style.background = sw.color;
+    btn.addEventListener('click', function () {
+      colourHue = sw.hue;
+      colourSat = 100;
+      if (colourVal < 10) colourVal = 85;
+      currentState.mode = 'colour';
+      currentState.on = true;
+      updateWheelThumb(colourHue, colourSat);
+      renderState(currentState);
+      sendCmd({ type: 'SetColour', payload: { hue: colourHue, sat: colourSat, val: colourVal } });
+    });
+    swatchesGrid.appendChild(btn);
+  });
+
+  // ---- Brightness & CCT Sliders ----
+  let brightTimer = null;
+  let pendingBright = null;
+  brightSlider.addEventListener('input', function (e) {
+    isDraggingBright = true;
+    const val = parseInt(e.target.value, 10);
+    if (currentState.mode === 'colour') {
+      colourVal = val;
+      currentState.val = val * 10;
+    } else {
+      currentState.brightness = val;
+    }
+    currentState.on = true;
+    renderState(currentState);
+    pendingBright = val;
+    if (!brightTimer) {
+      brightTimer = setTimeout(function () {
+        if (pendingBright !== null) {
+          if (currentState.mode === 'colour') {
+            sendCmd({ type: 'SetColour', payload: { hue: colourHue, sat: colourSat, val: pendingBright } });
+          } else {
+            sendCmd({ type: 'SetBrightness', payload: { percent: pendingBright } });
+          }
+          pendingBright = null;
+        }
+        brightTimer = null;
+      }, 45);
+    }
+  });
+  brightSlider.addEventListener('change', function (e) {
+    isDraggingBright = false;
+    brightSettleUntil = Date.now() + 1200;
+    const val = parseInt(e.target.value, 10);
+    if (currentState.mode === 'colour') {
+      sendCmd({ type: 'SetColour', payload: { hue: colourHue, sat: colourSat, val: val } });
+    } else {
+      sendCmd({ type: 'SetBrightness', payload: { percent: val } });
+    }
+  });
+
+  let tempTimer = null;
+  let pendingTemp = null;
+  tempSlider.addEventListener('input', function (e) {
+    isDraggingTemp = true;
+    const pct = parseInt(e.target.value, 10);
+    currentState.mode = 'white';
+    currentState.on = true;
+    currentState.temp = pct;
+    renderState(currentState);
+    pendingTemp = pct;
+    if (!tempTimer) {
+      tempTimer = setTimeout(function () {
+        if (pendingTemp !== null) {
+          sendCmd({ type: 'SetTemp', payload: { percent: pendingTemp } });
+          pendingTemp = null;
+        }
+        tempTimer = null;
+      }, 45);
+    }
+  });
+  tempSlider.addEventListener('change', function (e) {
+    isDraggingTemp = false;
+    tempSettleUntil = Date.now() + 1200;
+    const pct = parseInt(e.target.value, 10);
+    sendCmd({ type: 'SetTemp', payload: { percent: pct } });
+  });
+
+  document.getElementById('tempChips').addEventListener('click', function (e) {
+    const chip = e.target.closest('.chip-btn[data-temp]');
+    if (!chip) return;
+    const pct = Number(chip.dataset.temp);
+    currentState.mode = 'white';
+    currentState.on = true;
+    currentState.temp = pct;
+    renderState(currentState);
+    sendCmd({ type: 'SetTemp', payload: { percent: pct } });
+  });
+
+  document.getElementById('whiteModeBtn').addEventListener('click', function () {
+    currentState.mode = 'white';
+    currentState.on = true;
+    renderState(currentState);
+    sendCmd({ type: 'SetTemp', payload: { percent: currentState.temp } });
+  });
+
+  // ---- Power Pill ----
+  powerPill.addEventListener('click', function () {
+    currentState.on = !currentState.on;
+    powerSettleUntil = Date.now() + 1500;
+    renderState(currentState);
+    if (powerTimer) clearTimeout(powerTimer);
+    powerTimer = setTimeout(function () {
+      powerTimer = null;
+      sendCmd({ type: 'SetPower', payload: { on: currentState.on } });
+    }, 120);
+  });
+
+  // ---- Scenes & Dynamic Modes ----
+  function renderScenes() {
+    sceneGrid.innerHTML = '';
+    SCENES.forEach(function (sc) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scene-tile' + (activeScene === sc.name ? ' active' : '');
+      btn.innerHTML =
+        '<span class="scene-dot" style="background:' + escapeHtml(sc.color) + '"></span>' +
+        '<span>' + escapeHtml(sc.name) + '</span>';
+      btn.addEventListener('click', function () {
+        activeScene = sc.name;
+        activeEffect = null;
+        renderScenes();
+        renderModes();
+        sendCmd({ type: 'ApplyScene', payload: { name: sc.name } });
+      });
+      sceneGrid.appendChild(btn);
+    });
+  }
+
+  function renderModes() {
+    modeGrid.innerHTML = '';
+    stopEffectBtn.style.display = activeEffect ? 'inline-flex' : 'none';
+    effectSub.textContent = activeEffect ? activeEffect + ' running' : 'Click to animate';
+    DYNAMIC_MODES.forEach(function (m) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isOn = activeEffect && activeEffect.toLowerCase() === m.name.toLowerCase();
+      btn.className = 'mode-tile' + (isOn ? ' active' : '');
+      btn.innerHTML =
+        '<span class="mode-tile-icon">' + escapeHtml(m.icon) + '</span>' +
+        '<span class="mode-tile-name">' + escapeHtml(m.name) + '</span>';
+      btn.addEventListener('click', function () {
+        if (isOn) {
+          sendCmd({ type: 'StopEffect' });
+        } else {
+          activeScene = null;
+          renderScenes();
+          sendCmd({ type: 'StartEffect', payload: { name: m.name } });
+        }
+      });
+      modeGrid.appendChild(btn);
+    });
+  }
+
+  stopEffectBtn.addEventListener('click', function () {
+    sendCmd({ type: 'StopEffect' });
+  });
+
+  function renderPresetBar() {
+    presetBar.innerHTML = '';
+    savePresetBtn.style.display = savedPresets.length >= 1 ? 'none' : 'inline-flex';
+    if (!savedPresets.length) {
+      const hint = document.createElement('span');
+      hint.className = 'empty-hint';
+      hint.textContent = 'Save your current brightness & colour for 1-click recall.';
+      presetBar.appendChild(hint);
+      return;
+    }
+    savedPresets.forEach(function (p) {
+      const wrap = document.createElement('div');
+      wrap.className = 'preset-chip' + (activePreset === p.name ? ' active' : '');
+      const label = document.createElement('span');
+      label.textContent = p.name;
+      label.addEventListener('click', function () {
+        activePreset = p.name;
+        renderPresetBar();
+        sendCmd({ type: 'ApplyPreset', payload: { name: p.name } });
+      });
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'preset-del';
+      del.title = 'Remove preset';
+      del.innerHTML = '&times;';
+      del.addEventListener('click', function (e) {
+        e.stopPropagation();
+        sendCmd({ type: 'RemovePreset', payload: { name: p.name } });
+      });
+      wrap.appendChild(label);
+      wrap.appendChild(del);
+      presetBar.appendChild(wrap);
+    });
+  }
+
+  savePresetBtn.addEventListener('click', function () {
+    sendCmd({ type: 'SavePreset' });
+  });
+
+  renderScenes();
+  renderModes();
+  renderPresetBar();
+
+  // ---- Circadian Rhythm ----
+  function currentPhaseId() {
+    const now = new Date();
+    const m = now.getHours() * 60 + now.getMinutes();
+    if (m >= 360 && m < 540) return 'sunrise';
+    if (m >= 540 && m < 1020) return 'day';
+    if (m >= 1020 && m < 1260) return 'evening';
+    return 'night';
+  }
+
+  function renderRhythm() {
+    const cur = currentPhaseId();
+    rhythmPhases.innerHTML = '';
+    RHYTHM_PHASES.forEach(function (ph) {
+      const div = document.createElement('div');
+      div.className = 'phase-pill' + (circadianActive && ph.id === cur ? ' active' : '');
+      div.innerHTML =
+        '<span>' + escapeHtml(ph.icon) + '</span>' +
+        '<span>' + escapeHtml(ph.name) + '</span>' +
+        '<span style="margin-left:auto;opacity:0.6;font-size:10px;">' + escapeHtml(ph.time) + '</span>';
+      rhythmPhases.appendChild(div);
+    });
+    if (!circadianActive) {
+      rhythmStatusText.textContent = 'Off — manual control';
+      rhythmStatusText.style.color = 'var(--text-secondary)';
+    } else if (activeEffect) {
+      rhythmStatusText.textContent = 'Paused while ' + activeEffect + ' runs';
+      rhythmStatusText.style.color = 'var(--status-connecting)';
+    } else {
+      rhythmStatusText.textContent = 'Active · tracking local time';
+      rhythmStatusText.style.color = 'var(--status-online)';
+    }
+  }
+  circadianToggle.addEventListener('change', function () {
+    circadianActive = this.checked;
+    renderRhythm();
+    updateDriverBadge();
+    sendCmd({ type: 'SetCircadianActive', payload: { active: circadianActive } });
+  });
+  renderRhythm();
+  setInterval(renderRhythm, 15000);
+
+  // ---- Timer ----
+  function formatCountdown(secs) {
+    if (!secs || secs <= 0) return '--:--';
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    if (h > 0) {
+      return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  document.getElementById('timerPresets').addEventListener('click', function (e) {
+    const btn = e.target.closest('.chip-btn[data-seconds]');
+    if (!btn) return;
+    const secs = Number(btn.dataset.seconds);
+    countdownDisplay.textContent = formatCountdown(secs);
+    countdownStatus.textContent = 'Timer running';
+    sendCmd({ type: 'SetCountdown', payload: { seconds: secs } });
+  });
+
+  document.getElementById('customStartBtn').addEventListener('click', function () {
+    const mins = parseInt(document.getElementById('customMinutes').value || '0', 10);
+    const secs = parseInt(document.getElementById('customSeconds').value || '0', 10);
+    const total = Math.max(0, mins * 60 + secs);
+    if (total <= 0) return;
+    countdownDisplay.textContent = formatCountdown(total);
+    countdownStatus.textContent = 'Timer running';
+    sendCmd({ type: 'SetCountdown', payload: { seconds: total } });
+  });
+
+  document.getElementById('countdownCancelBtn').addEventListener('click', function () {
+    countdownDisplay.textContent = '--:--';
+    countdownStatus.textContent = 'No active timer';
+    sendCmd({ type: 'SetCountdown', payload: { seconds: 0 } });
+  });
+
+  // ---- Themes ----
+  function applyTheme(name) {
+    if (THEMES.indexOf(name) === -1) name = 'midnight';
+    currentTheme = name;
+    document.documentElement.setAttribute('data-theme', name);
+    themeLabel.textContent = THEME_LABELS[name] || name;
+    themeMenu.querySelectorAll('.menu-item').forEach(function (item) {
+      item.classList.toggle('active', item.dataset.theme === name);
+    });
+    updateAmbientAndReadouts();
+  }
+
+  THEMES.forEach(function (name) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-item';
+    btn.dataset.theme = name;
+    btn.textContent = THEME_LABELS[name];
+    btn.addEventListener('click', function () {
+      themeMenu.classList.add('hidden');
+      applyTheme(name);
+      sendCmd({ type: 'SetTheme', payload: { theme: name } });
+    });
+    themeMenu.appendChild(btn);
+  });
+
+  themeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    themeMenu.classList.toggle('hidden');
+    deviceMenu.classList.add('hidden');
+  });
+
+  // ---- Devices & Settings ----
+  function updateSaveButton() {
+    const keyValid = keyInput.value.trim().length === 16;
+    const hasTarget = !!selectedDiscovered || pairedDevices.some(function (d) { return d.active; });
+    saveKeyBtn.disabled = !(keyValid && hasTarget);
+  }
+
+  keyInput.addEventListener('input', updateSaveButton);
+  keyRevealBtn.addEventListener('click', function () {
+    const show = keyInput.type === 'password';
+    keyInput.type = show ? 'text' : 'password';
+    keyRevealBtn.textContent = show ? 'Hide' : 'Show';
+  });
+
+  saveKeyBtn.addEventListener('click', function () {
+    const key = keyInput.value.trim();
+    if (key.length !== 16) return;
+    let target = selectedDiscovered;
+    if (!target) {
+      target = pairedDevices.find(function (d) { return d.active; });
+    }
+    if (!target) return;
+    saveKeyBtn.disabled = true;
+    saveKeyBtn.textContent = 'Verifying…';
+    setSettingsStatus('Verifying local key against device…', '');
+    sendCmd({
+      type: 'SaveDeviceKey',
+      payload: {
+        id: target.id,
+        ip: target.ip,
+        key: key,
+        version: Number(target.version || 3.5),
+      },
+    });
+  });
+
+  renameBtn.addEventListener('click', function () {
+    const active = pairedDevices.find(function (d) { return d.active; });
+    if (!active) return;
+    const name = renameInput.value.trim();
+    if (!name) return;
+    sendCmd({ type: 'RenameDevice', payload: { id: active.id, name: name } });
+  });
+
+  clearPairBtn.addEventListener('click', function () {
+    justCleared = true;
+    setSettingsStatus('Clearing paired devices…', '');
+    sendCmd({
+      type: 'SaveDeviceKey',
+      payload: { id: '', ip: '', key: '', version: 3.5 },
+    });
+  });
+
+  scanBtn.addEventListener('click', function () {
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Scanning…';
+    setSettingsStatus('Scanning LAN (8s)…', '');
+    sendCmd({ type: 'ScanDevices' });
+  });
+
+  function renderPairedDevices() {
+    pairedList.innerHTML = '';
+    deviceMenu.innerHTML = '';
+    const active = pairedDevices.find(function (d) { return d.active; });
+    renameBtn.disabled = !active;
+    if (active && document.activeElement !== renameInput) {
+      renameInput.value = active.name || '';
+    }
+    deviceChevron.style.display = pairedDevices.length > 1 ? 'inline' : 'none';
+
+    if (!pairedDevices.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-hint';
+      empty.textContent = 'No lights paired yet — click Scan Network below.';
+      pairedList.appendChild(empty);
+      return;
+    }
+
+    pairedDevices.forEach(function (dev) {
+      const row = document.createElement('div');
+      row.className = 'device-row' + (dev.active ? ' active' : '');
+
+      const main = document.createElement('div');
+      main.className = 'device-row-main';
+      main.innerHTML =
+        '<div class="device-row-name">' + escapeHtml(dev.name || dev.id) + '</div>' +
+        '<div class="device-row-meta">' + escapeHtml(dev.ip) + ' · v' + escapeHtml(dev.version) + '</div>';
+      main.addEventListener('click', function () {
+        if (!dev.active) {
+          setSettingsStatus('Switching to ' + (dev.name || dev.id) + '…', '');
+          sendCmd({ type: 'SetActiveDevice', payload: { id: dev.id } });
+        }
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'device-row-actions';
+      if (dev.active) {
+        const tag = document.createElement('span');
+        tag.className = 'conn-badge online';
+        tag.textContent = 'Active';
+        actions.appendChild(tag);
+      } else {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.className = 'btn sm';
+        sw.textContent = 'Use';
+        sw.addEventListener('click', function () {
+          sendCmd({ type: 'SetActiveDevice', payload: { id: dev.id } });
+        });
+        actions.appendChild(sw);
+      }
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'btn sm danger';
+      rm.textContent = 'Remove';
+      rm.addEventListener('click', function () {
+        sendCmd({ type: 'RemoveDevice', payload: { id: dev.id } });
+      });
+      actions.appendChild(rm);
+
+      row.appendChild(main);
+      row.appendChild(actions);
+      pairedList.appendChild(row);
+
+      // Header switcher menu item
+      const menuItem = document.createElement('button');
+      menuItem.type = 'button';
+      menuItem.className = 'menu-item' + (dev.active ? ' active' : '');
+      menuItem.innerHTML =
+        '<span>' + escapeHtml(dev.name || dev.id) + '</span>' +
+        '<span style="opacity:0.6;font-size:11px;">v' + escapeHtml(dev.version) + '</span>';
+      menuItem.addEventListener('click', function () {
+        deviceMenu.classList.add('hidden');
+        if (!dev.active) sendCmd({ type: 'SetActiveDevice', payload: { id: dev.id } });
+      });
+      deviceMenu.appendChild(menuItem);
+    });
+  }
+
+  function renderDiscoveredDevices() {
+    discoveredList.innerHTML = '';
+    if (!discoveredDevices.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-hint';
+      empty.textContent = 'No devices found yet. Click Scan Network to search your Wi-Fi.';
+      discoveredList.appendChild(empty);
+      return;
+    }
+    discoveredDevices.forEach(function (dev) {
+      const row = document.createElement('div');
+      const isSelected = selectedDiscovered && selectedDiscovered.id === dev.id;
+      row.className = 'device-row' + (isSelected ? ' active' : '');
+      const unsupported = Number(dev.version) + 0.001 < 3.5;
+
+      const main = document.createElement('div');
+      main.className = 'device-row-main';
+      main.innerHTML =
+        '<div class="device-row-name">' + escapeHtml(dev.ip) + ' · v' + escapeHtml(dev.version) +
+        (unsupported ? ' (unsupported)' : '') + '</div>' +
+        '<div class="device-row-meta">' + escapeHtml(dev.id) + '</div>';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn sm' + (isSelected ? ' primary' : '');
+      btn.textContent = isSelected ? 'Selected' : 'Select';
+      btn.disabled = unsupported;
+      btn.addEventListener('click', function () {
+        selectedDiscovered = dev;
+        keyInput.value = '';
+        keyInput.focus();
+        updateSaveButton();
+        renderDiscoveredDevices();
+        setSettingsStatus('Enter the 16-char Local Key for ' + dev.ip + ' and click Save.', '');
+      });
+
+      row.appendChild(main);
+      row.appendChild(btn);
+      discoveredList.appendChild(row);
+    });
+  }
+
+  deviceSwitcher.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (pairedDevices.length <= 1) return;
+    deviceMenu.classList.toggle('hidden');
+    themeMenu.classList.add('hidden');
+  });
+
+  document.addEventListener('click', function () {
+    deviceMenu.classList.add('hidden');
+    themeMenu.classList.add('hidden');
+  });
+
+  // Modals
+  function wireModal(openBtnId, modalId, closeBtnId) {
+    const openBtn = document.getElementById(openBtnId);
+    const modal = document.getElementById(modalId);
+    const closeBtn = document.getElementById(closeBtnId);
+    if (!openBtn || !modal || !closeBtn) return;
+    openBtn.addEventListener('click', function () { modal.classList.add('open'); });
+    closeBtn.addEventListener('click', function () { modal.classList.remove('open'); });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+  }
+  wireModal('keyHelpBtn', 'keyHelpModal', 'keyHelpClose');
+  wireModal('resetHelpBtn', 'resetHelpModal', 'resetHelpClose');
+
+  // ---- State Rendering & Lock ----
+  function updateDriverBadge() {
+    let driver = null;
+    if (activeEffect) driver = activeEffect;
+    else if (circadianActive) driver = 'Rhythm';
+    if (driver) {
+      driverBadge.textContent = driver + ' driving';
+      driverBadge.classList.remove('hidden');
+    } else {
+      driverBadge.classList.add('hidden');
+    }
+  }
+
+  function applyOfflineLock() {
+    const locked = !isReachable() && !uiDev();
+    ['lightStudioCard', 'scenesCard', 'rhythmCard', 'timerCard'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('offline-locked', locked);
+    });
+  }
+
+  function renderState(s) {
+    powerPill.classList.toggle('on', !!s.on);
+    powerPill.setAttribute('aria-pressed', s.on ? 'true' : 'false');
+    powerText.textContent = s.on ? 'ON' : 'OFF';
+    updateAmbientAndReadouts();
+  }
+
+  function renderConnectionStatus(status) {
+    lastConnection = status || { status: 'Connecting' };
+    statusDot.className = 'status-dot';
+    connBadge.className = 'conn-badge';
+    if (lastConnection.status === 'Connected') {
+      statusDot.classList.add('online');
+      connBadge.classList.add('online');
+      connBadge.textContent = 'Bulb Online';
+      connBadge.title = 'Bulb reachable over LAN';
+    } else if (lastConnection.status === 'Offline') {
+      statusDot.classList.add('offline');
+      connBadge.classList.add('offline');
+      connBadge.textContent = 'Bulb Offline';
+      connBadge.title = lastConnection.message || 'Device unreachable';
+    } else {
+      statusDot.classList.add('connecting');
+      connBadge.textContent = 'Connecting';
+      connBadge.title = 'Connecting over LAN…';
+    }
+    applyOfflineLock();
+  }
+
+  window.setDeviceName = function (name) {
+    deviceTitle.textContent = name || 'Smart Light';
+  };
+
+  window.onLumenEvent = function (eventJson) {
+    try {
+      const event = typeof eventJson === 'string' ? JSON.parse(eventJson) : eventJson;
+      if (event.type === 'StateChanged') {
+        const incoming = event.payload || {};
+        if (!isDraggingWheel && Date.now() >= wheelSettleUntil) {
+          if (incoming.hue !== undefined) colourHue = Math.round(incoming.hue) % 360;
+          if (incoming.sat !== undefined) colourSat = Math.round(incoming.sat / 10);
+          if (incoming.val !== undefined) colourVal = Math.round(incoming.val / 10);
+          updateWheelThumb(colourHue, colourSat);
+        }
+        if (isDraggingTemp || Date.now() < tempSettleUntil) {
+          incoming.temp = currentState.temp;
+        }
+        if (isDraggingBright || Date.now() < brightSettleUntil) {
+          incoming.brightness = currentState.brightness;
+        }
+        if (Date.now() < powerSettleUntil) {
+          incoming.on = currentState.on;
+        }
+        currentState = incoming;
+        renderState(currentState);
+      } else if (event.type === 'ConnectionStatusChanged') {
+        renderConnectionStatus(event.payload);
+      } else if (event.type === 'ThemeChanged') {
+        applyTheme(event.payload && event.payload.theme);
+      } else if (event.type === 'CircadianActive') {
+        circadianActive = !!(event.payload && event.payload.active);
+        circadianToggle.checked = circadianActive;
+        renderRhythm();
+        updateDriverBadge();
+      } else if (event.type === 'EffectActive') {
+        activeEffect = (event.payload && event.payload.name) || null;
+        if (activeEffect) activePreset = null;
+        renderModes();
+        renderRhythm();
+        updateDriverBadge();
+      } else if (event.type === 'PresetsChanged') {
+        savedPresets = event.payload || [];
+        if (activePreset && !savedPresets.some(function (p) { return p.name === activePreset; })) {
+          activePreset = null;
+        }
+        renderPresetBar();
+      } else if (event.type === 'CountdownTick') {
+        const rem = event.payload ? event.payload.remaining_seconds : 0;
+        countdownDisplay.textContent = formatCountdown(rem);
+        countdownStatus.textContent = rem > 0 ? 'Auto-off active' : 'Timer finished';
+      } else if (event.type === 'DevicesDiscovered') {
+        scanBtn.disabled = false;
+        scanBtn.textContent = 'Scan Network';
+        discoveredDevices = event.payload || [];
+        renderDiscoveredDevices();
+        setSettingsStatus('Found ' + discoveredDevices.length + ' device(s) on LAN.', 'ok');
+      } else if (event.type === 'PairingState') {
+        const pairing = event.payload || {};
+        pairedDevices = pairing.devices || [];
+        if (pairing.paired && pairing.device_name) {
+          window.setDeviceName(pairing.device_name);
+        } else if (!pairing.paired) {
+          window.setDeviceName('No Device Paired');
+        }
+        lastSavedKey = pairing.paired && pairing.key ? pairing.key : null;
+        if (document.activeElement !== keyInput && !selectedDiscovered) {
+          keyInput.value = lastSavedKey || '';
+        }
+        renderPairedDevices();
+        updateSaveButton();
+      } else if (event.type === 'KeySaved') {
+        const saved = event.payload || {};
+        const ok = !!saved.ok;
+        saveKeyBtn.textContent = 'Save';
+        setSettingsStatus(saved.message || (ok ? 'Saved' : 'Failed'), ok ? 'ok' : 'err');
+        if (ok) {
+          selectedDiscovered = null;
+          renderDiscoveredDevices();
+          if (justCleared) {
+            justCleared = false;
+            keyInput.value = '';
+          }
+        } else {
+          justCleared = false;
+        }
+        updateSaveButton();
+      }
+    } catch (err) {
+      console.error('Error processing Lumen event:', err);
+    }
+  };
+
+  // Show Lock button when server password protection is enabled
+  const lockBtn = document.getElementById('lockBtn');
+  if (lockBtn && !window.webkit) {
+    fetch('/api/auth')
+      .then(function (r) { return r.json(); })
+      .then(function (info) {
+        if (info && info.enabled) {
+          lockBtn.style.display = 'inline-flex';
+          lockBtn.addEventListener('click', function () {
+            fetch('/api/logout', { method: 'POST' })
+              .finally(function () { window.location.replace('/'); });
+          });
+        }
+      })
+      .catch(function () {});
+  }
+
+  // Initial paint & SSE transport
+  updateWheelThumb(colourHue, colourSat);
+  renderState(currentState);
+  applyOfflineLock();
+
+  if (typeof EventSource === 'function') {
+    const es = new EventSource('/api/events');
+    es.onopen = function () {
+      sendCmd({ type: 'Ready' });
+    };
+    es.onmessage = function (e) {
+      try {
+        const msg = JSON.parse(e.data);
+        if (msg && msg.type === 'DeviceName' && window.setDeviceName) {
+          window.setDeviceName(msg.payload && msg.payload.name);
+        } else if (window.onLumenEvent) {
+          window.onLumenEvent(msg);
+        }
+      } catch (err) {
+        console.error('SSE parse error:', err);
+      }
+    };
+  } else {
+    sendCmd({ type: 'Ready' });
+  }
+</script>
+</body>
+</html>

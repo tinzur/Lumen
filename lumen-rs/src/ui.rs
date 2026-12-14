@@ -1,11 +1,16 @@
 //! Menu bar UI: tray icon, native right-click menu, and the device worker loop.
 
-use std::sync::mpsc::{Receiver, Sender};
+use std::sync::mpsc::Receiver;
+#[cfg(target_os = "macos")]
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+#[cfg(target_os = "macos")]
 use muda::{ContextMenu, Menu, MenuEvent, MenuItem, PredefinedMenuItem};
+#[cfg(target_os = "macos")]
 use objc2_app_kit::NSView;
+#[cfg(target_os = "macos")]
 use tray_icon::{TrayIcon, TrayIconBuilder};
 
 use crate::audio::MicrophoneAccess;
@@ -14,6 +19,7 @@ use crate::device::{Device, DeviceRecord, DpMap, LightState, Ranges};
 use crate::discovery;
 use crate::dispatcher::dispatch;
 use crate::effects;
+#[cfg(target_os = "macos")]
 use crate::icon::make_icon;
 use crate::ipc::Cmd;
 
@@ -68,9 +74,11 @@ pub struct UiState {
     pub music_version: u64,
     /// Whether the webview has announced that its handlers are installed.
     /// Nothing may be pushed to the page before this is true.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub ui_ready: bool,
     /// Why the global shortcut is not live, if it is not. Set once at startup;
     /// Settings shows it instead of pretending the shortcut works.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     pub hotkey_unavailable: Option<String>,
     /// Bumps whenever the active device changes, so the UI re-sends PairingState
     /// when switching between paired devices.
@@ -151,7 +159,10 @@ pub fn light_owner(music_active: bool, effect_active: bool, circadian_active: bo
 fn is_coalescable(cmd: &Cmd) -> bool {
     matches!(
         cmd,
-        Cmd::SetBrightness { .. } | Cmd::SetTemp { .. } | Cmd::SetColour { .. }
+        Cmd::SetPower { .. }
+            | Cmd::SetBrightness { .. }
+            | Cmd::SetTemp { .. }
+            | Cmd::SetColour { .. }
     )
 }
 
@@ -185,6 +196,7 @@ pub fn requires_device(cmd: &Cmd) -> bool {
     matches!(
         cmd,
         Cmd::TogglePower
+            | Cmd::SetPower { .. }
             | Cmd::SetBrightness { .. }
             | Cmd::SetTemp { .. }
             | Cmd::SetColour { .. }
@@ -202,12 +214,14 @@ pub fn requires_device(cmd: &Cmd) -> bool {
 /// `Cmd::Ready`; until then nothing may be pushed, and the tick that completes
 /// the handshake sends one full snapshot so the UI does not start from
 /// defaults and quietly correct itself a poll later.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct ReadyGate {
     ready: bool,
     announced: bool,
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 impl ReadyGate {
     pub fn new() -> Self {
         Self::default()
@@ -231,9 +245,16 @@ impl ReadyGate {
 /// Turn a CoreAudio failure into a sentence a person can act on. The raw
 /// detail stays in the sentence so a bug report carries the status code.
 pub fn music_unavailable_reason(err: &str) -> String {
-    format!(
-        "Microphone unavailable ({err}). Check System Settings › Privacy & Security › Microphone."
-    )
+    #[cfg(target_os = "macos")]
+    {
+        format!(
+            "Microphone unavailable ({err}). Check System Settings › Privacy & Security › Microphone."
+        )
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        format!("Music sync is unavailable in server mode ({err}).")
+    }
 }
 
 /// Why music sync must not start, given what macOS currently allows.
@@ -357,6 +378,7 @@ impl UiState {
     }
 }
 
+#[cfg(target_os = "macos")]
 pub struct App {
     pub tray: TrayIcon,
     pub power_item: MenuItem,
@@ -366,6 +388,7 @@ pub struct App {
     _menu: Menu,
 }
 
+#[cfg(target_os = "macos")]
 impl App {
     pub fn build(tx: Sender<Cmd>, popover_tx: Sender<()>) -> Self {
         let menu = Menu::new();
@@ -1258,6 +1281,7 @@ pub fn spawn_worker(
                                 && matches!(
                                     &cmd,
                                     Cmd::TogglePower
+                                        | Cmd::SetPower { .. }
                                         | Cmd::SetBrightness { .. }
                                         | Cmd::SetTemp { .. }
                                         | Cmd::SetColour { .. }
@@ -1685,6 +1709,15 @@ mod tests {
                 Cmd::TogglePower,
             ]
         );
+    }
+
+    #[test]
+    fn coalescing_collapses_explicit_set_power_to_latest() {
+        let mut batch = Vec::new();
+        batch = coalesce(batch, Cmd::SetPower { on: true });
+        batch = coalesce(batch, Cmd::SetPower { on: false });
+        batch = coalesce(batch, Cmd::SetPower { on: false });
+        assert_eq!(batch, vec![Cmd::SetPower { on: false }]);
     }
 
     #[test]

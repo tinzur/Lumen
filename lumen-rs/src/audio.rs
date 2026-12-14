@@ -1,10 +1,17 @@
 //! Audio reactive capture and processing engine.
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
+#[cfg(target_os = "macos")]
 use std::sync::atomic::{AtomicBool, Ordering};
+#[cfg(not(target_os = "macos"))]
+use std::sync::mpsc::Receiver;
+#[cfg(target_os = "macos")]
 use std::sync::mpsc::{channel, Receiver, Sender};
+#[cfg(target_os = "macos")]
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+#[cfg(target_os = "macos")]
 #[allow(non_snake_case)]
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -20,6 +27,7 @@ pub struct AudioStreamBasicDescription {
     pub mReserved: u32,
 }
 
+#[cfg(target_os = "macos")]
 #[allow(non_snake_case)]
 #[repr(C)]
 pub struct AudioQueueBuffer {
@@ -32,9 +40,12 @@ pub struct AudioQueueBuffer {
     pub mPacketDescriptionCount: u32,
 }
 
+#[cfg(target_os = "macos")]
 pub type AudioQueueRef = *mut std::ffi::c_void;
+#[cfg(target_os = "macos")]
 pub type AudioQueueBufferRef = *mut AudioQueueBuffer;
 
+#[cfg(target_os = "macos")]
 #[allow(non_snake_case)]
 pub type AudioQueueInputCallback = unsafe extern "C" fn(
     inUserData: *mut std::ffi::c_void,
@@ -45,6 +56,7 @@ pub type AudioQueueInputCallback = unsafe extern "C" fn(
     inPacketDescs: *const std::ffi::c_void,
 );
 
+#[cfg(target_os = "macos")]
 #[link(name = "AudioToolbox", kind = "framework")]
 extern "C" {
     fn AudioQueueNewInput(
@@ -77,10 +89,14 @@ extern "C" {
     fn AudioQueueDispose(inAQ: AudioQueueRef, inImmediate: u8) -> i32;
 }
 
+#[cfg(target_os = "macos")]
 const K_AUDIO_FORMAT_LINEAR_PCM: u32 = 0x6C70636D; // 'lpcm'
+#[cfg(target_os = "macos")]
 const K_LINEAR_PCM_FORMAT_FLAG_IS_SIGNED_INTEGER: u32 = 4;
+#[cfg(target_os = "macos")]
 const K_LINEAR_PCM_FORMAT_FLAG_IS_PACKED: u32 = 8;
 
+#[cfg(target_os = "macos")]
 #[link(name = "AVFoundation", kind = "framework")]
 extern "C" {
     /// `AVMediaTypeAudio` from AVFoundation, so the framework is loaded before
@@ -121,6 +137,7 @@ pub fn microphone_access_from_status(status: isize) -> MicrophoneAccess {
 /// used to show "Listening & reactive…" while recording nothing. This call
 /// reads the live decision, including a revocation made while the app is
 /// running, so the toggle can be refused instead of lying.
+#[cfg(target_os = "macos")]
 pub fn microphone_access() -> MicrophoneAccess {
     use objc2::msg_send;
     use objc2::runtime::AnyClass;
@@ -138,6 +155,11 @@ pub fn microphone_access() -> MicrophoneAccess {
 
     let status: isize = unsafe { msg_send![cls, authorizationStatusForMediaType: media] };
     microphone_access_from_status(status)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn microphone_access() -> MicrophoneAccess {
+    MicrophoneAccess::NotDetermined
 }
 
 /// Number of visualizer bands. The Music tab draws exactly this many bars, and
@@ -159,10 +181,12 @@ pub struct AudioLevelMeasurement {
     pub bands: [f32; NUM_BANDS],
 }
 
+#[cfg(target_os = "macos")]
 struct AudioCallbackContext {
     sender: Sender<AudioLevelMeasurement>,
 }
 
+#[cfg(target_os = "macos")]
 unsafe extern "C" fn audio_input_callback(
     user_data: *mut std::ffi::c_void,
     in_aq: AudioQueueRef,
@@ -209,12 +233,14 @@ unsafe extern "C" fn audio_input_callback(
     let _ = AudioQueueEnqueueBuffer(in_aq, in_buffer, 0, std::ptr::null());
 }
 
+#[cfg(target_os = "macos")]
 pub struct CoreAudioCapture {
     queue: AudioQueueRef,
     _context: Box<AudioCallbackContext>,
     running: Arc<AtomicBool>,
 }
 
+#[cfg(target_os = "macos")]
 impl CoreAudioCapture {
     pub fn start() -> Result<(Self, Receiver<AudioLevelMeasurement>), String> {
         let (sender, receiver) = channel();
@@ -304,10 +330,23 @@ impl CoreAudioCapture {
     }
 }
 
+#[cfg(target_os = "macos")]
 impl Drop for CoreAudioCapture {
     fn drop(&mut self) {
         self.stop();
     }
+}
+
+#[cfg(not(target_os = "macos"))]
+pub struct CoreAudioCapture;
+
+#[cfg(not(target_os = "macos"))]
+impl CoreAudioCapture {
+    pub fn start() -> Result<(Self, Receiver<AudioLevelMeasurement>), String> {
+        Err("CoreAudio microphone capture is only available on macOS".to_string())
+    }
+
+    pub fn stop(&mut self) {}
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -581,6 +620,7 @@ mod tests {
         assert_eq!(compute_peak(&[]), 0.0);
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn avfoundation_is_linked_and_answers() {
         assert!(

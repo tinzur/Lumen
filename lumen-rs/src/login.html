@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumen — Sign In</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: #090b10;
+    color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+      radial-gradient(56% 52% at 24% 25%, rgba(233, 162, 59, 0.18) 0%, transparent 70%),
+      radial-gradient(48% 50% at 80% 78%, rgba(59, 130, 246, 0.14) 0%, transparent 72%),
+      #090b10;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 28px 24px;
+    border-radius: 18px;
+    background: rgba(19, 22, 30, 0.82);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .orb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e9a23b;
+    box-shadow: 0 0 14px rgba(233, 162, 59, 0.8);
+  }
+  .sub {
+    font-size: 13px;
+    color: rgba(248, 250, 252, 0.66);
+    line-height: 1.45;
+  }
+  .field {
+    display: flex;
+    gap: 8px;
+  }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #f8fafc;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus {
+    border-color: #e9a23b;
+    box-shadow: 0 0 0 3px rgba(233, 162, 59, 0.18);
+  }
+  .btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.1); }
+  .btn.primary {
+    width: 100%;
+    border: none;
+    background: #e9a23b;
+    color: #140d03;
+    font-weight: 700;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error {
+    font-size: 12.5px;
+    color: #f87171;
+    min-height: 18px;
+  }
+</style>
+</head>
+<body>
+  <form id="loginForm" class="login-card">
+    <div class="brand">
+      <span class="orb"></span>
+      <span>Lumen</span>
+    </div>
+    <p class="sub">Sign in to access smart light controls and settings.</p>
+    <input id="userInput" type="text" placeholder="Username" autocomplete="username" autofocus required />
+    <div class="field">
+      <input id="pwInput" type="password" placeholder="Password" autocomplete="current-password" required />
+      <button id="revealBtn" class="btn" type="button">Show</button>
+    </div>
+    <button id="submitBtn" class="btn primary" type="submit">Sign In</button>
+    <div id="errMsg" class="error"></div>
+  </form>
+
+<script>
+  const form = document.getElementById('loginForm');
+  const userInput = document.getElementById('userInput');
+  const pwInput = document.getElementById('pwInput');
+  const revealBtn = document.getElementById('revealBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const errMsg = document.getElementById('errMsg');
+
+  revealBtn.addEventListener('click', function () {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    revealBtn.textContent = show ? 'Hide' : 'Show';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const username = userInput.value.trim();
+    const password = pwInput.value;
+    if (!username || !password) return;
+    submitBtn.disabled = true;
+    errMsg.textContent = '';
+
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password }),
+    })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          return { ok: res.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (result.ok && result.data && result.data.ok) {
+          window.location.replace('/');
+        } else {
+          errMsg.textContent = (result.data && result.data.error) || 'Invalid username or password';
+          submitBtn.disabled = false;
+          pwInput.select();
+        }
+      })
+      .catch(function () {
+        errMsg.textContent = 'Connection failed — try again';
+        submitBtn.disabled = false;
+      });
+  });
+</script>
+</body>
+</html>

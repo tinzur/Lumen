@@ -6,16 +6,22 @@ mod device;
 mod discovery;
 mod dispatcher;
 mod effects;
+#[cfg(target_os = "macos")]
 mod hotkey;
+#[cfg(target_os = "macos")]
 mod icon;
 mod ipc;
+#[cfg(target_os = "macos")]
 mod popover;
 mod protocol;
 mod schedule;
+#[cfg(any(target_os = "macos", test))]
 mod single_instance;
 mod trace;
 mod ui;
+mod web;
 
+#[cfg(target_os = "macos")]
 use std::sync::mpsc::channel;
 use std::time::Duration;
 
@@ -26,6 +32,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let code = match args.first().map(|s| s.as_str()) {
         None | Some("app") => run_app(),
+        Some("serve") => cmd_serve(&args),
         Some("pair") => cmd_pair(),
         Some("scan") => cmd_scan(),
         Some("status") => cmd_status(),
@@ -60,7 +67,8 @@ USAGE:
   lumen [command]
 
 COMMANDS:
-  app                run the menu bar app (default)
+  app                run the menu bar app on macOS, or web server on Linux (default)
+  serve [options]    run the self-hosted web UI (--port 8795, --bind 0.0.0.0, --username, --password)
   pair               discover a device and store its local key
   scan               list Tuya devices on the network
   status             print current state as JSON
@@ -541,6 +549,17 @@ fn report(label: &str, samples: &[u128]) {
     );
 }
 
+fn cmd_serve(args: &[String]) -> i32 {
+    match web::parse_serve_args(args) {
+        Ok(cfg) => web::run_server(cfg),
+        Err(e) => {
+            eprintln!("{e}");
+            1
+        }
+    }
+}
+
+#[cfg(target_os = "macos")]
 fn cmd_selftest() -> i32 {
     use objc2::MainThreadMarker;
     use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
@@ -563,6 +582,22 @@ fn cmd_selftest() -> i32 {
     0
 }
 
+#[cfg(not(target_os = "macos"))]
+fn cmd_selftest() -> i32 {
+    if let Err(e) = web::parse_serve_args(&[]) {
+        eprintln!("selftest: web config failed: {e}");
+        return 1;
+    }
+    println!("selftest: headless server mode ready");
+    0
+}
+
+#[cfg(not(target_os = "macos"))]
+fn run_app() -> i32 {
+    cmd_serve(&[])
+}
+
+#[cfg(target_os = "macos")]
 fn run_app() -> i32 {
     use objc2::MainThreadMarker;
     use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};

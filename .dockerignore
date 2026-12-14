@@ -1,0 +1,6 @@
+lumen-rs/target
+.git
+.DS_Store
+docs
+*.dmg
+*.app

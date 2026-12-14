@@ -58,9 +58,47 @@ pub fn minutes_since_midnight(utc_secs: u64, utc_offset_secs: i32) -> u32 {
     (local_secs.rem_euclid(86_400) / 60) as u32
 }
 
+/// Parse a `+HHMM` / `-HHMM` (or `+HH:MM`) offset string into seconds.
+#[cfg(any(not(target_os = "macos"), test))]
+pub fn parse_utc_offset_hhmm(raw: &str) -> Option<i32> {
+    let s = raw.trim();
+    let (sign, rest) = match s.as_bytes().first()? {
+        b'+' => (1i32, &s[1..]),
+        b'-' => (-1i32, &s[1..]),
+        _ => return None,
+    };
+    let digits: String = rest.chars().filter(|c| *c != ':').collect();
+    if digits.len() != 4 || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let hours: i32 = digits[0..2].parse().ok()?;
+    let mins: i32 = digits[2..4].parse().ok()?;
+    if hours > 23 || mins > 59 {
+        return None;
+    }
+    Some(sign * (hours * 3600 + mins * 60))
+}
+
 /// The system timezone's current offset from UTC, in seconds.
+#[cfg(target_os = "macos")]
 pub fn local_utc_offset_seconds() -> i32 {
     objc2_foundation::NSTimeZone::localTimeZone().secondsFromGMT() as i32
+}
+
+/// The system timezone's current offset from UTC, in seconds.
+///
+/// Uses `date +%z` so the crate stays free of a `libc` or `chrono` dependency
+/// on Linux, matching how `EchoOff` invokes `stty`.
+#[cfg(not(target_os = "macos"))]
+pub fn local_utc_offset_seconds() -> i32 {
+    std::process::Command::new("date")
+        .arg("+%z")
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .and_then(|out| String::from_utf8(out.stdout).ok())
+        .and_then(|s| parse_utc_offset_hhmm(&s))
+        .unwrap_or(0)
 }
 
 /// Current local wall-clock minutes since midnight (0..=1439), used to drive
@@ -191,5 +229,13 @@ mod tests {
         let now = Instant::now();
         let end = now;
         assert_eq!(countdown_remaining_seconds(end, now), 0);
+    }
+
+    #[test]
+    fn parses_utc_offset_strings() {
+        assert_eq!(parse_utc_offset_hhmm("+0530\n"), Some(5 * 3600 + 1800));
+        assert_eq!(parse_utc_offset_hhmm("-04:00"), Some(-4 * 3600));
+        assert_eq!(parse_utc_offset_hhmm("+0000"), Some(0));
+        assert_eq!(parse_utc_offset_hhmm("invalid"), None);
     }
 }
