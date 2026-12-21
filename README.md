@@ -339,7 +339,7 @@ only). Run `./build_dmg.sh --help` for all options.
 ```bash
 # 1. Create a local .env file for login credentials (never committed to Git)
 cat <<'EOF' > .env
-LUMEN_USERNAME=shyam
+LUMEN_USERNAME=admin
 LUMEN_PASSWORD=your-strong-password
 EOF
 chmod 600 .env
@@ -361,7 +361,7 @@ Open `http://<linux-ip>:8795` on your home Wi-Fi or `http://<tailscale-ip>:8795`
 #### Native Linux binary / `systemd` (without Docker)
 ```bash
 cargo build --release --manifest-path lumen-rs/Cargo.toml
-LUMEN_USERNAME=shyam LUMEN_PASSWORD=your-strong-password ./lumen-rs/target/release/lumen serve --port 8795
+LUMEN_USERNAME=admin LUMEN_PASSWORD=your-strong-password ./lumen-rs/target/release/lumen serve --port 8795
 ```
 A sample `systemd` unit is included in `deploy/lumen.service`:
 ```bash

@@ -5,12 +5,12 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=shyam
-WorkingDirectory=/home/shyam/Downloads/Lumen-main/lumen-rs
-ExecStart=/home/shyam/Downloads/Lumen-main/lumen-rs/target/release/lumen serve --bind 0.0.0.0 --port 8795
+User=your-user
+WorkingDirectory=/home/your-user/Lumen/lumen-rs
+ExecStart=/home/your-user/Lumen/lumen-rs/target/release/lumen serve --bind 0.0.0.0 --port 8795
 Restart=always
 RestartSec=3
-Environment=HOME=/home/shyam
+Environment=HOME=/home/your-user
 
 [Install]
 WantedBy=multi-user.target

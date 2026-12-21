@@ -1011,7 +1011,7 @@ mod tests {
         let with_pw: Vec<String> = [
             "serve",
             "--username",
-            "shyam",
+            "alice",
             "--password",
             "secret123",
             "3000",
@@ -1021,7 +1021,7 @@ mod tests {
         .collect();
         let pw_cfg = parse_serve_args(&with_pw).unwrap();
         assert_eq!(pw_cfg.port, 3000);
-        assert_eq!(pw_cfg.username.as_deref(), Some("shyam"));
+        assert_eq!(pw_cfg.username.as_deref(), Some("alice"));
         assert_eq!(pw_cfg.password.as_deref(), Some("secret123"));
     }
 
@@ -1052,15 +1052,15 @@ mod tests {
 
     #[test]
     fn auth_tokens_verify_valid_and_reject_tampered_or_expired() {
-        let auth = WebAuth::new(Some("shyam".into()), Some("my-secret".into()));
+        let auth = WebAuth::new(Some("alice".into()), Some("my-secret".into()));
         assert!(auth.is_enabled());
-        assert!(auth.verify_credentials("shyam", "my-secret"));
+        assert!(auth.verify_credentials("alice", "my-secret"));
         assert!(!auth.verify_credentials("other", "my-secret"));
-        assert!(!auth.verify_credentials("shyam", "wrong"));
+        assert!(!auth.verify_credentials("alice", "wrong"));
 
         let default_user_auth = WebAuth::new(None, Some("pw".into()));
         assert!(default_user_auth.verify_credentials("admin", "pw"));
-        assert!(!default_user_auth.verify_credentials("shyam", "pw"));
+        assert!(!default_user_auth.verify_credentials("alice", "pw"));
 
         let token = auth.issue_token();
         assert!(auth.verify_token(&token));
